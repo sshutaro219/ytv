@@ -269,7 +269,7 @@ body.dwDrag #drawer{transition:none} body.dwDrag{user-select:none;-webkit-user-s
 /* ---------- 条文を文字で読む ---------- */
 .lawBtn{flex:none;height:30px;min-width:34px;padding:0 7px;border-radius:8px;background:var(--soft);font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap}
 .lawBtn small{font-size:11px;margin-left:1px} .lawBtn.txt{font-size:12.5px;padding:0 10px;color:var(--navy);margin:0 2px 0 4px}
-#lawText{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--panel);padding:10px 18px 40vh;font-size:17px;line-height:1.85;color:var(--ink);outline:none;
+#lawText{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--panel);padding:10px 18px 40vh;font-size:var(--lf,17px);line-height:1.85;color:var(--ink);outline:none;
   font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","BIZ UDMincho",serif;word-break:normal;overflow-wrap:anywhere;line-break:strict}
 #lawText>*{max-width:36em;margin-left:auto;margin-right:auto}
 .lt-law{font:700 .78em/1.4 -apple-system,"Segoe UI","Hiragino Sans","Yu Gothic UI",sans-serif;color:var(--sub);padding:2px 0 6px;border-bottom:1px solid var(--line)}
@@ -281,12 +281,32 @@ body.dwDrag #drawer{transition:none} body.dwDrag{user-select:none;-webkit-user-s
 .lt-p{padding-left:1.6em} .lt-p b{font-family:-apple-system,"Segoe UI",sans-serif;color:var(--navy);margin-right:.5em;text-indent:0}
 .lt-p:has(b) b{display:inline-block;width:1.6em;margin:0 0 0 -1.6em}
 .lt-i{padding-left:3.4em;font-size:.95em} .lt-i b{display:inline-block;width:1.9em;margin-left:-1.9em;font-weight:600;color:var(--sub)}
-.lt-ref{margin:.5em 0 0;font:600 .72em/1.6 -apple-system,"Segoe UI",sans-serif;color:var(--sub)} .lt-ref::before{content:"問い "}
-.lt-ref button{height:1.9em;padding:0 .7em;border-radius:1em;background:var(--soft);color:var(--navy);font-weight:700;margin:2px 2px 2px 0}
+.lt-ref{margin:.6em 0 0;font:600 .72em/1.5 -apple-system,"Segoe UI","Hiragino Sans","Yu Gothic UI",sans-serif;color:var(--sub);display:flex;flex-direction:column;gap:3px}
+.lt-ref button{display:flex;align-items:baseline;gap:.6em;text-align:left;padding:.45em .7em;border-radius:8px;background:var(--soft);color:var(--ink);font-weight:500;line-height:1.45}
+.lt-ref button b{color:var(--navy);font-weight:800;flex:none;font-variant-numeric:tabular-nums} .lt-ref button span{flex:1;min-width:0}
+.lt-ref button i{flex:none;font-style:normal;font-weight:800;width:1.1em;text-align:center}
+.lt-ref .m1 i{color:var(--ok)} .lt-ref .m2 i{color:var(--mid)} .lt-ref .m3 i{color:var(--ng)}
 .lt-tbl{font:.8em/1.6 -apple-system,"Segoe UI","Hiragino Sans",sans-serif;border-bottom:1px dotted var(--line);padding:.2em 0}
 .lt-end{text-align:center;color:var(--sub);font:.72em/1 -apple-system,"Segoe UI",sans-serif;padding:2em 0 0}
 .lt-on{animation:ltOn 2.4s ease-out forwards;border-left-color:var(--hitOn)}
-@keyframes ltOn{0%,35%{background:rgba(255,224,102,.42)}100%{background:rgba(255,224,102,.12)}}
+@keyframes ltOn{0%,35%{background:rgba(255,224,102,.30)}100%{background:rgba(255,224,102,.07)}}
+
+/* 文字表示ならではの読み方 */
+.lawBtn.tg{font-size:12px;font-weight:600;padding:0 8px;margin-left:2px} .lawBtn.tg.on{background:var(--navy);color:#fff}
+#lawHead{gap:1px}
+#lawBack{position:absolute;left:12px;bottom:12px;height:38px;padding:0 14px;border-radius:19px;background:var(--navy);color:#fff;font-weight:700;font-size:13px;box-shadow:0 3px 12px rgba(0,0,0,.25);z-index:6}
+.lt-kw{background:none;color:#a51a1a;font-weight:700;border-bottom:1.5px solid rgba(200,70,70,.55)}
+body.dark .lt-kw{color:#ff8f8f}
+#lawText.kw-hide .lt-kw{cursor:pointer;border-radius:4px}
+#lawText.kw-hide .lt-kw:not(.open){color:transparent;border-bottom-color:transparent;background:repeating-linear-gradient(135deg,rgba(200,90,90,.30) 0 5px,rgba(200,90,90,.18) 5px 10px);user-select:none;-webkit-user-select:none}
+.lt-x{color:var(--acc);text-decoration:underline dotted;text-underline-offset:.2em;cursor:pointer}
+.lt-cite{background:rgba(255,196,60,.34);box-shadow:-.5em 0 0 rgba(255,196,60,.34),.3em 0 0 rgba(255,196,60,.34),inset 0 0 0 0 transparent;border-radius:4px;position:relative}
+.lt-p.lt-cite::before{content:"";position:absolute;left:-.9em;top:.15em;bottom:.15em;width:4px;border-radius:2px;background:#e08a00}
+#lawText.par-dim .lt-par{color:var(--sub)} #lawText.par-dim .lt-par .lt-kw{color:inherit;font-weight:600}
+#lawText.par-fold p>.lt-par{cursor:pointer}
+#lawText.par-fold p>.lt-par:not(.open){font-size:0}
+#lawText.par-fold p>.lt-par:not(.open)::before{content:"（…）";font-size:calc(var(--lf,17px) * .82);color:var(--navy);background:var(--soft);border-radius:6px;padding:.05em .1em;font-family:-apple-system,"Segoe UI",sans-serif}
+#lawText.par-fold p>.lt-par.open{background:var(--soft);border-radius:4px}
 </style>
 </head>
 <body class="mode-all h-s h-a h-j h-k h-c">
@@ -379,12 +399,15 @@ body.dwDrag #drawer{transition:none} body.dwDrag{user-select:none;-webkit-user-s
         <span id="lawTitle">法令</span>
         <button class="lawBtn" id="bLawSm" title="文字を小さく">A<small>−</small></button>
         <button class="lawBtn" id="bLawBig" title="文字を大きく">A<small>＋</small></button>
+        <button class="lawBtn tg" id="bLawKw" title="問いで問われる赤い語を隠して、穴埋めで確かめる">穴埋め</button>
+        <button class="lawBtn tg" id="bLawPar" title="かっこ書き：そのまま → 薄く → たたむ"></button>
         <button class="lawBtn txt" id="bLawView"></button>
         <button class="ib sm" id="bLawToMain" title="メイン側でここを開く"><svg viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8M10 6H5v13h13v-5"/></svg></button>
         <button class="ib sm" id="bLawClose" title="閉じる (Esc)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
       <div class="pane" id="lawPane" tabindex="-1"></div>
       <div id="lawText" tabindex="-1" hidden></div>
+      <button id="lawBack" hidden>← 元の条へ戻る</button>
     </div>
   </div>
   <div id="loading"><div class="spin"></div><span id="loadText">テキストを開いています…</span>
@@ -826,7 +849,7 @@ class Pane {
     st.ov.append(st.hitsEl);
     const frag = document.createDocumentFragment();
     for (const [x0, y0, x1, y1, dp, dy] of D.links[p - 1]) {
-      const a = el('a', 'lk'); a.style.cssText = `left:${x0}px;top:${y0}px;width:${x1 - x0}px;height:${y1 - y0}px`; a.dataset.p = dp; a.dataset.y = dy; frag.append(a);
+      const a = el('a', 'lk'); a.style.cssText = `left:${x0}px;top:${y0}px;width:${x1 - x0}px;height:${y1 - y0}px`; a.dataset.p = dp; a.dataset.y = dy; a.dataset.r = [x0, y0, x1, y1].join(','); frag.append(a);
     }
     D.cloze[p - 1].forEach(([x0, y0, x1, y1], i) => {
       const b = el('div', 'cz'); b.style.cssText = `left:${x0 - .5}px;top:${y0 - .5}px;width:${x1 - x0 + 1}px;height:${y1 - y0 + 1.5}px`; b.dataset.k = p + ':c' + i;
@@ -1079,7 +1102,7 @@ class Pane {
       if (A.ink && A.tool === 'text') { const r = pe.getBoundingClientRect(); newNote(this, st, (e.clientX - r.left) / this.scale, (e.clientY - r.top) / this.scale); return; }
       const mk = t.closest('.mk,.cz'); if (mk) { reveal([mk.dataset.k], true); return; }
       const qm = t.closest('.qm'); if (qm) { const n = +qm.dataset.q; setMark(n, ((A.marks[n] || 0) + 1) % 4); return; }
-      const lk = t.closest('.lk'); if (lk) { e.preventDefault(); follow(this, +lk.dataset.p, +lk.dataset.y); return; }
+      const lk = t.closest('.lk'); if (lk) { e.preventDefault(); follow(this, +lk.dataset.p, +lk.dataset.y, { p, r: lk.dataset.r.split(',').map(Number) }); return; }
       // 開いた目隠しをもう一度タップ → 隠し直す（文字をなぞって選んだ直後は何もしない）
       if (A.S.mode === 'all' || !getSelection().isCollapsed) return;
       const r = pe.getBoundingClientRect(), x = (e.clientX - r.left) / this.scale, y = (e.clientY - r.top) / this.scale;
@@ -1112,7 +1135,7 @@ function layoutSplit() {
 const LAWS = TOC.filter(t => t.lv === 2 && isLawPage(t.p)).sort((a, b) => a.p - b.p || a.y - b.y);
 const before = (p, y, q, z) => p < q || (p === q && y < z);
 const lawAt = (p, y) => { let r = LAWS[0]; for (const t of LAWS) if (!before(p, y + 3, t.p, t.y)) r = t; return r; };
-const lawText = { law: null, blocks: [] };
+const lawText = { law: null, blocks: [], stack: [] };
 function lawBlocks(t) { // その法令の行を、条・項・号のまとまりに直す
   const i = LAWS.indexOf(t), nx = LAWS[i + 1], end = nx ? [nx.p, nx.y - 3] : [LAW_END, 0], out = [];
   let cur = null;
@@ -1134,24 +1157,105 @@ function lawBlocks(t) { // その法令の行を、条・項・号のまとま�
   }
   return out;
 }
+// 数の読み替え（条文は漢数字、問いは算用数字で書かれている）
+const KD = '〇一二三四五六七八九';
+const k2n = s => {
+  s = s.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)); if (/^\d+$/.test(s)) return +s;
+  let n = 0, cur = 0;
+  for (const c of s) { const i = KD.indexOf(c); if (i >= 0) cur = cur * 10 + i; else if (c === '十') { n += (cur || 1) * 10; cur = 0; } else if (c === '百') { n += (cur || 1) * 100; cur = 0; } else if (c === '千') { n += (cur || 1) * 1000; cur = 0; } else return NaN; }
+  return n + cur;
+};
+const n2k = n => { const th = Math.floor(n / 1000), h = Math.floor(n % 1000 / 100), t = Math.floor(n % 100 / 10), o = n % 10; return ((th ? (th > 1 ? KD[th] : '') + '千' : '') + (h ? (h > 1 ? KD[h] : '') + '百' : '') + (t ? (t > 1 ? KD[t] : '') + '十' : '') + (o ? KD[o] : '')) || '〇'; };
+const NUM = '[0-9０-９〇一二三四五六七八九十百千]+';
+const artKey = s => { const m = new RegExp(`第(${NUM})条((?:の${NUM})*)`).exec(s); return m ? [k2n(m[1]), ...m[2].split('の').filter(Boolean).map(k2n)].join('-') : ''; }; // 「第22条の2」「第二十二条の二」→ 22-2
+function textInRect(p, x0, y0, x1, y1) { // 紙面のその範囲にある文字
+  let o = '';
+  for (const l of LINES[p - 1]) { const yc = (l.y0 + l.y1) / 2; if (yc < y0 - 1 || yc > y1 + 1) continue; const xs = lineXs(l); for (let i = 0; i < l.t.length; i++) { const xc = (xs[i] + xs[i + 1]) / 2; if (xc >= x0 - .5 && xc <= x1 + .5) o += l.t[i]; } }
+  return o;
+}
+// その問いで赤字（覚える語）になっていることば → 条文の中の同じことばを目立たせる
+const qWordCache = new Map();
+function qWords(q) {
+  if (qWordCache.has(q.n)) return qWordCache.get(q.n);
+  const cz = D.cloze[q.p - 1].filter(c => c[1] >= q.y && c[1] <= q.e), out = new Set();
+  const tx = c => textInRect(q.p, c[0], c[1], c[2], c[3]).replace(/^[、。・\s]+|[、。・\s]+$/g, '');
+  for (let i = 0; i < cz.length; i++) { // 行をまたいで 2 つに切れた語は、つないだ 1 語として扱う（切れ端は使わない）
+    let w = tx(cz[i]);
+    while (i + 1 < cz.length && cz[i + 1][1] > cz[i][3] - 2 && cz[i + 1][1] < cz[i][3] + 12 && cz[i + 1][0] < cz[i][0]) { w += tx(cz[i + 1]); i++; }
+    if (w) out.add(w);
+  }
+  for (const w of [...out]) { const k = w.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/\d+/g, m => n2k(+m)); if (k !== w) out.add(k); } // 「5年以上」→「五年以上」
+  const r = [...out]; qWordCache.set(q.n, r); return r;
+}
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function fmtLaw(t, kwRe, keys) { // 条文の 1 まとまりに、かっこ・問われる語・条文への参照の印をつける
+  const spans = []; let m;
+  const xr = new RegExp(`第[〇一二三四五六七八九十百千]+条(?:の[〇一二三四五六七八九十百]+)*`, 'g');
+  while ((m = xr.exec(t))) { const key = artKey(m[0]); if (!/[法令則例律程]/.test(t[m.index - 1] || '') && keys.has(key)) spans.push([m.index, m.index + m[0].length, 'x', key]); } // 「○○法第…条」は別の法令なので除く
+  if (kwRe) { kwRe.lastIndex = 0; while ((m = kwRe.exec(t))) { if (!m[0]) { kwRe.lastIndex++; continue; } spans.push([m.index, m.index + m[0].length, 'k']); } }
+  spans.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+  let h = '', i = 0, depth = 0, end = 0;
+  const plain = seg => { for (const c of seg) { if (c === '（') { depth++; h += '<span class="lt-par">（'; } else if (c === '）' && depth > 0) { depth--; h += '）</span>'; } else h += esc(c); } };
+  for (const sp of spans) {
+    if (sp[0] < end || /[（）]/.test(t.slice(sp[0], sp[1]))) continue;
+    plain(t.slice(i, sp[0])); const inner = esc(t.slice(sp[0], sp[1]));
+    h += sp[2] === 'x' ? `<a class="lt-x" data-a="${sp[3]}">${inner}</a>` : `<mark class="lt-kw">${inner}</mark>`; i = end = sp[1];
+  }
+  plain(t.slice(i)); while (depth-- > 0) h += '</span>';
+  return h;
+}
 function renderLawText(t) {
-  const box = $('#lawText'), bl = lawBlocks(t); lawText.law = t; lawText.blocks = bl;
-  let h = `<div class="lt-law">${esc(t.title)}</div>`, open = false;
-  bl.forEach((b, i) => {
-    const at = ` data-i="${i}"`;
-    if (b.k === 'h') {
-      const m = /^(●?)(第[^（\s]+条(?:の[0-9０-９一二三四五六七八九十]+)*)\s*(.*)$/.exec(b.t) || [0, '', b.t, ''];
-      if (open) h += '</section>'; open = true;
-      h += `<section class="lt-art"><h3${at}>${m[1] ? '<i class="lt-dot" title="問いで問われる条文"></i>' : ''}${esc(m[2])}<small>${esc(m[3].replace(/^（（/, '（').replace(/））$/, '）'))}</small></h3>`;
-    } else if (b.k === 'ref') {
-      h += `<div class="lt-ref"${at}>` + b.t.replace(/^↩\s*/, '').split(/\s+/).map(w => { const m = /^№(\d+)$/.exec(w); return m && QN.has(+m[1]) ? `<button data-q="${m[1]}">№${m[1]}</button>` : esc(w); }).join(' ') + '</div>';
-    } else if (b.k === 't') h += `<div class="lt-tbl"${at}>${esc(b.t)}</div>`;
-    else {
-      const m = /^([0-9０-９]+|[一二三四五六七八九十]+|[イロハニホヘトチリヌ])[\s　]+(.*)$/.exec(b.t);
-      h += `<p class="lt-${b.k}"${at}>${m ? `<b>${esc(m[1])}</b>${esc(m[2])}` : esc(b.t)}</p>`;
+  const box = $('#lawText'), bl = lawBlocks(t); lawText.law = t; lawText.blocks = bl; lawText.stack = []; $('#lawBack').hidden = true;
+  // 条ごとにまとめる
+  const arts = [{ h: null, body: [] }]; bl.forEach((b, i) => { b.i = i; if (b.k === 'h') arts.push({ h: b, body: [], key: artKey(b.t) }); else arts[arts.length - 1].body.push(b); });
+  const keys = new Set(arts.map(a => a.key).filter(Boolean));
+  let h = `<div class="lt-law">${esc(t.title)}</div>`;
+  for (const a of arts) {
+    if (!a.h && !a.body.length) continue;
+    // この条を使う問いの赤字を集める
+    const qs = []; for (const b of a.body) if (b.k === 'ref') for (const w of b.t.split(/\s+/)) { const m = /^№(\d+)$/.exec(w); if (m && QN.has(+m[1])) qs.push(QN.get(+m[1])); }
+    const whole = a.body.filter(b => b.k === 'p' || b.k === 'i').map(b => b.t).join('\n'), ws = new Set();
+    for (const q of qs) for (const w of qWords(q)) {
+      if (w.length < 2 || /[（）]/.test(w) || !whole.includes(w)) continue;
+      if (whole.split(w).length - 1 > (w.length <= 2 ? 2 : 3)) continue; // その条に何度も出る語（「校長」「副校長」など）は印だらけになるので外す
+      ws.add(w);
     }
-  });
-  box.innerHTML = h + (open ? '</section>' : '') + '<div class="lt-end">この法令はここまで</div>';
+    const kwRe = ws.size ? new RegExp([...ws].sort((x, y) => y.length - x.length).map(reEsc).join('|'), 'g') : null;
+    if (a.h) {
+      const m = /^(●?)(第[^（\s]+条(?:の[0-9０-９一二三四五六七八九十]+)*)\s*(.*)$/.exec(a.h.t) || [0, '', a.h.t, ''];
+      h += `<section class="lt-art" data-a="${a.key}"><h3 data-i="${a.h.i}">${m[1] ? '<i class="lt-dot" title="問いで問われる条文"></i>' : ''}${esc(m[2])}<small>${esc(m[3].replace(/^（（/, '（').replace(/））$/, '）'))}</small></h3>`;
+    } else h += '<section class="lt-art">';
+    let para = 0;
+    for (const b of a.body) {
+      const at = ` data-i="${b.i}"`;
+      if (b.k === 'ref') continue;
+      if (b.k === 't') { h += `<div class="lt-tbl"${at}>${esc(b.t)}</div>`; continue; }
+      if (b.k === 'p') {
+        const m = /^([0-9０-９]+)[\s　]+(.*)$/.exec(b.t); para = m ? k2n(m[1]) : (para || 1);
+        h += `<p class="lt-p"${at} data-para="${para}">${m ? `<b>${esc(m[1])}</b>${fmtLaw(m[2], kwRe, keys)}` : fmtLaw(b.t, kwRe, keys)}</p>`;
+      } else {
+        const m = /^([一二三四五六七八九十]+|[イロハニホヘトチリヌ])[\s　]+(.*)$/.exec(b.t), item = m ? k2n(m[1]) : NaN;
+        h += `<p class="lt-i"${at} data-para="${para || 1}"${item ? ` data-item="${item}"` : ''}>${m ? `<b>${esc(m[1])}</b>${fmtLaw(m[2], kwRe, keys)}` : fmtLaw(b.t, kwRe, keys)}</p>`;
+      }
+    }
+    if (qs.length) h += `<div class="lt-ref" data-i="${a.body.find(b => b.k === 'ref').i}"><span>この条を使う問い</span>` + qs.map(q => `<button data-q="${q.n}"><b>№${q.n}</b><span>${esc(q.t)}</span><i></i></button>`).join('') + '</div>';
+    h += '</section>';
+  }
+  box.innerHTML = h + '<div class="lt-end">この法令はここまで</div>';
+  syncLawMarks();
+}
+function syncLawMarks() { for (const b of $$('#lawText .lt-ref button')) { const m = A.marks[+b.dataset.q]; b.className = m ? 'm' + m : ''; b.lastChild.textContent = m ? MARK_CH[m] : ''; } }
+// 押したリンクの文字（「第37条第4項」など）から、何項・何号を指しているかを読む
+function citeOf(src, key) {
+  if (!src || !key) return null;
+  const find = text => {
+    const re = new RegExp(`第(${NUM})条((?:の${NUM})*)(?:第(${NUM})項)?(?:第(${NUM})号)?`, 'g'), got = new Map(); let m;
+    while ((m = re.exec(text))) if (artKey(m[0]) === key && (m[3] || m[4])) { const c = { para: m[3] ? k2n(m[3]) : 0, item: m[4] ? k2n(m[4]) : 0 }; got.set(c.para + ':' + c.item, c); }
+    return got.size === 1 ? [...got.values()][0] : null; // 2 通り以上あるときは決めつけない
+  };
+  const own = find(textInRect(src.p, src.r[0], src.r[1], src.r[2], src.r[3])); if (own) return own;
+  const q = qAt(src.p, (src.r[1] + src.r[3]) / 2); if (!q) return null;
+  return find(LINES[src.p - 1].filter(l => l.y0 >= q.y - 2 && l.y1 <= q.e + 2).map(l => l.t).join('\n')); // リンクが「▶条文」だけのときは、その問いの中の書き方から
 }
 const lawTextMode = () => A.S.lawView !== 'pdf';
 function lawTextPos() { // いま文字表示のいちばん上に見えている所（紙面のページと位置）
@@ -1160,29 +1264,47 @@ function lawTextPos() { // いま文字表示のいちばん上に見えてい�
   return lawText.law ? { p: lawText.law.p, y: lawText.law.y } : law.posAt(0);
 }
 const lawPos = () => lawTextMode() ? lawTextPos() : law.posAt(14);
-function showLawText(p, y, flash, exact) { // exact: 本文中のその行へ（検索の一致など）。それ以外は目次・リンクの飛び先＝直後の条の見出しへ
+function showLawText(p, y, flash, exact, src) { // exact: 本文中のその行へ（検索の一致など）。それ以外は目次・リンクの飛び先＝直後の条の見出しへ
   const t = lawAt(p, y), box = $('#lawText'); if (lawText.law !== t) renderLawText(t);
   let k = exact ? -1 : lawText.blocks.findIndex(b => b.k === 'h' && !before(b.p, b.y, p, y - 4));
   if (k < 0) { k = 0; lawText.blocks.forEach((b, i) => { if (!before(p, y + 6, b.p, b.y)) k = i; }); } // その位置を含むまとまり
   const n = box.querySelector(`[data-i="${k}"]`);
   if (!n) { box.scrollTop = 0; return; }
-  const sec = n.closest('.lt-art') || n;
-  box.scrollTop += (n.tagName === 'H3' ? sec : n).getBoundingClientRect().top - box.getBoundingClientRect().top - 6;
-  if (flash) { box.querySelectorAll('.lt-on').forEach(e => e.classList.remove('lt-on')); void sec.offsetWidth; sec.classList.add('lt-on'); }
+  const sec = n.closest('.lt-art') || n, top = () => box.getBoundingClientRect().top;
+  box.scrollTop += (n.tagName === 'H3' ? sec : n).getBoundingClientRect().top - top() - 6;
+  if (!flash) return;
+  box.querySelectorAll('.lt-on,.lt-cite').forEach(e => e.classList.remove('lt-on', 'lt-cite')); void sec.offsetWidth; sec.classList.add('lt-on');
+  const c = citeOf(src, sec.dataset.a); if (!c) return;
+  const hit = [...sec.querySelectorAll('p[data-para]')].filter(e => (!c.para || +e.dataset.para === c.para) && (c.item ? +e.dataset.item === c.item : e.classList.contains('lt-p')));
+  if (!hit.length) return;
+  hit[0].classList.add('lt-cite');
+  if (c.para && !c.item) for (let e = hit[0].nextElementSibling; e && e.classList.contains('lt-i'); e = e.nextElementSibling) e.classList.add('lt-cite'); // その項の各号も一緒に
+  const r = hit[0].getBoundingClientRect(), br = box.getBoundingClientRect();
+  if (r.bottom > br.bottom - 40) box.scrollTop += r.top - br.top - Math.min(110, br.height * .22); // 遠い項（第37条第9項など）は、その項が見える所まで送る
+}
+function lawJump(key) { // 条文の中の「第○条」を押す → 同じ法令のその条へ。「戻る」で元の場所へ
+  const box = $('#lawText'), sec = box.querySelector(`.lt-art[data-a="${key}"]`); if (!sec) return;
+  lawText.stack.push(box.scrollTop); $('#lawBack').hidden = false;
+  box.scrollTop += sec.getBoundingClientRect().top - box.getBoundingClientRect().top - 6;
+  box.querySelectorAll('.lt-on').forEach(e => e.classList.remove('lt-on')); void sec.offsetWidth; sec.classList.add('lt-on'); updateLawTitle();
 }
 function applyLawView() {
-  const tm = lawTextMode();
-  $('#lawText').hidden = !tm; $('#lawPane').hidden = tm;
+  const tm = lawTextMode(), box = $('#lawText'), par = +A.S.lawPar || 0;
+  box.hidden = !tm; $('#lawPane').hidden = tm;
   $('#bLawView').textContent = tm ? '紙面' : '文字'; $('#bLawView').title = tm ? '本の紙面のまま見る' : '大きな文字で読む';
-  $('#bLawSm').hidden = $('#bLawBig').hidden = !tm;
-  $('#lawText').style.fontSize = clamp(+A.S.lawFont || 17, 12, 30) + 'px';
+  for (const id of ['bLawSm', 'bLawBig', 'bLawKw', 'bLawPar']) $('#' + id).hidden = !tm;
+  if (!tm) $('#lawBack').hidden = true;
+  box.style.setProperty('--lf', clamp(+A.S.lawFont || 17, 12, 30) + 'px');
+  box.classList.toggle('kw-hide', !!A.S.lawHide); $('#bLawKw').classList.toggle('on', !!A.S.lawHide);
+  box.classList.toggle('par-dim', par === 1); box.classList.toggle('par-fold', par === 2);
+  $('#bLawPar').textContent = ['（ ）', '（薄）', '（…）'][par]; $('#bLawPar').classList.toggle('on', par > 0);
 }
-function showLaw(p, y, exact) {
+function showLaw(p, y, exact, src) {
   const wasHidden = $('#lawWrap').hidden;
   $('#lawWrap').hidden = false; $('#divider').hidden = false;
   layoutSplit(); $('#lawWrap').style.setProperty('--lawSize', A.S.lawSize + '%');
   applyLawView();
-  if (lawTextMode()) showLawText(p, y, true, exact);
+  if (lawTextMode()) { lawText.stack = []; $('#lawBack').hidden = true; showLawText(p, y, true, exact, src); }
   else {
     if (wasHidden) { law.fit = true; law.scale = law.fitScale(); law.setVar(); }
     law.scrollToPos(p, y, { flash: true, off: 8 });
@@ -1202,8 +1324,8 @@ function updateLawTitle() {
   const a = lawTextPos(); let h = ''; for (let i = a.i || 0; i >= 0; i--) if (lawText.blocks[i] && lawText.blocks[i].k === 'h') { h = (/^●?(第[^（\s]+)/.exec(lawText.blocks[i].t) || [])[1] || ''; break; }
   $('#lawTitle').textContent = (lawText.law ? lawText.law.title : '') + (h ? ' ' + h : '') + '　p.' + a.p;
 }
-function follow(pane, p, y) { // 本の中のリンクをたどる。法令集への参照は横に開き、問いへの参照はメイン側で開く
-  if (isLawPage(p)) showLaw(p, y);
+function follow(pane, p, y, src) { // 本の中のリンクをたどる。法令集への参照は横に開き、問いへの参照はメイン側で開く
+  if (isLawPage(p)) showLaw(p, y, false, src);
   else go(p, y);
 }
 
@@ -1238,7 +1360,7 @@ function applyMode() {
 function setMark(n, m) {
   if (m) A.marks[n] = m; else delete A.marks[n];
   Store.set('mark:' + n, m || undefined);
-  for (const pn of panes()) pn.syncMarks();
+  for (const pn of panes()) pn.syncMarks(); syncLawMarks();
   const q = QN.get(n), row = q && q.toc && q.toc.row;
   if (row) { const mm = $('.mm', row); mm.className = 'mm' + (m ? ' m' + m : ''); mm.textContent = m ? MARK_CH[m] : ''; }
   updateStudy(); updateChips(); applyFilter();
@@ -1709,7 +1831,7 @@ Sync.onRemote = (keys, first) => {
     else if (k === 'settings') settings = true; else if (k === 'pos') pos = true;
   }
   if (marks) {
-    for (const pn of panes()) pn.syncMarks();
+    for (const pn of panes()) pn.syncMarks(); syncLawMarks();
     for (const q of Q) { const row = q.toc && q.toc.row; if (!row) continue; const m = A.marks[q.n], mm = $('.mm', row); const cls = 'mm' + (m ? ' m' + m : ''); if (mm.className !== cls) { mm.className = cls; mm.textContent = m ? MARK_CH[m] : ''; } }
     updateChips(); applyFilter();
   }
@@ -1783,7 +1905,16 @@ function bindUI() {
   const lawFont = d => { A.S.lawFont = clamp((+A.S.lawFont || 17) + d, 12, 30); saveS(); const a = lawTextPos(); applyLawView(); showLawText(a.p, a.y, false, true); };
   $('#bLawSm').onclick = () => lawFont(-1.5); $('#bLawBig').onclick = () => lawFont(1.5);
   { let tt = 0; $('#lawText').addEventListener('scroll', () => { if (!tt) tt = setTimeout(() => { tt = 0; updateLawTitle(); }, 120); }, { passive: true }); }
-  $('#lawText').addEventListener('click', e => { const b = e.target.closest('button[data-q]'); if (b) { const q = QN.get(+b.dataset.q); go(q.p, q.y); } });
+  $('#lawText').addEventListener('click', e => {
+    const box = $('#lawText'), b = e.target.closest('button[data-q]'); if (b) { const q = QN.get(+b.dataset.q); goQ(q, { push: true, flash: true }); return; }
+    if (!getSelection().isCollapsed) return;
+    const kw = e.target.closest('.lt-kw'); if (kw && A.S.lawHide) { kw.classList.toggle('open'); return; } // 穴埋め：押すたびに開く／隠す
+    const x = e.target.closest('.lt-x'); if (x) { lawJump(x.dataset.a); return; }
+    if ((+A.S.lawPar || 0) === 2) { let p = e.target.closest('.lt-par'); while (p && p.parentElement.closest('.lt-par')) p = p.parentElement.closest('.lt-par'); if (p) p.classList.toggle('open'); }
+  });
+  $('#bLawKw').onclick = () => { A.S.lawHide = !A.S.lawHide; saveS(); $$('#lawText .lt-kw.open').forEach(e => e.classList.remove('open')); applyLawView(); toast(A.S.lawHide ? '赤い語を隠しました。押すと開きます' : '赤い語を表示しました'); };
+  $('#bLawPar').onclick = () => { const a = lawTextPos(); A.S.lawPar = ((+A.S.lawPar || 0) + 1) % 3; saveS(); $$('#lawText .lt-par.open').forEach(e => e.classList.remove('open')); applyLawView(); showLawText(a.p, a.y, false, true); toast(['かっこ書きをそのまま表示', 'かっこ書きを薄く表示', 'かっこ書きをたたみました。押すと開きます'][A.S.lawPar]); };
+  $('#lawBack').onclick = () => { const y = lawText.stack.pop(); if (y != null) $('#lawText').scrollTop = y; $('#lawBack').hidden = !lawText.stack.length; updateLawTitle(); };
   const dv = $('#divider');
   dv.addEventListener('pointerdown', e => {
     dv.setPointerCapture(e.pointerId); e.preventDefault();
