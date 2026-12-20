@@ -269,10 +269,10 @@ body.dwDrag #drawer{transition:none} body.dwDrag{user-select:none;-webkit-user-s
 /* ---------- 条文を文字で読む ---------- */
 .lawBtn{flex:none;height:30px;min-width:34px;padding:0 7px;border-radius:8px;background:var(--soft);font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap}
 .lawBtn small{font-size:11px;margin-left:1px} .lawBtn.txt{font-size:12.5px;padding:0 10px;color:var(--navy);margin:0 2px 0 4px}
-#lawText{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--panel);padding:10px 18px 40vh;font-size:var(--lf,17px);line-height:1.85;color:var(--ink);outline:none;
+#lawText{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--panel);padding:10px 18px 40vh;font-size:var(--lf,15px);line-height:1.85;color:var(--ink);outline:none;
   font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","BIZ UDMincho",serif;word-break:normal;overflow-wrap:anywhere;line-break:strict}
 #lawText>*{max-width:36em;margin-left:auto;margin-right:auto}
-.lt-law{font:700 .78em/1.4 -apple-system,"Segoe UI","Hiragino Sans","Yu Gothic UI",sans-serif;color:var(--sub);padding:2px 0 6px;border-bottom:1px solid var(--line)}
+.lt-law{font:700 clamp(12px,.8em,15px)/1.4 -apple-system,"Segoe UI","Hiragino Sans","Yu Gothic UI",sans-serif;color:var(--sub);padding:2px 0 6px;border-bottom:1px solid var(--line)}
 .lt-art{padding:.7em .6em .5em;margin-top:.5em;border-radius:10px;border-left:3px solid transparent}
 .lt-art h3{margin:0 0 .15em;font:700 1.02em/1.5 -apple-system,"Segoe UI","Hiragino Sans","Yu Gothic UI",sans-serif;color:var(--navy);display:flex;align-items:baseline;gap:.4em;flex-wrap:wrap}
 .lt-art h3 small{font-size:.8em;font-weight:600;color:var(--sub)}
@@ -281,13 +281,13 @@ body.dwDrag #drawer{transition:none} body.dwDrag{user-select:none;-webkit-user-s
 .lt-p{padding-left:1.6em} .lt-p b{font-family:-apple-system,"Segoe UI",sans-serif;color:var(--navy);margin-right:.5em;text-indent:0}
 .lt-p:has(b) b{display:inline-block;width:1.6em;margin:0 0 0 -1.6em}
 .lt-i{padding-left:3.4em;font-size:.95em} .lt-i b{display:inline-block;width:1.9em;margin-left:-1.9em;font-weight:600;color:var(--sub)}
-.lt-ref{margin:.6em 0 0;font:600 .72em/1.5 -apple-system,"Segoe UI","Hiragino Sans","Yu Gothic UI",sans-serif;color:var(--sub);display:flex;flex-direction:column;gap:3px}
+.lt-ref{margin:.6em 0 0;font:600 clamp(13px,.86em,16px)/1.5 -apple-system,"Segoe UI","Hiragino Sans","Yu Gothic UI",sans-serif;color:var(--sub);display:flex;flex-direction:column;gap:3px}
 .lt-ref button{display:flex;align-items:baseline;gap:.6em;text-align:left;padding:.45em .7em;border-radius:8px;background:var(--soft);color:var(--ink);font-weight:500;line-height:1.45}
 .lt-ref button b{color:var(--navy);font-weight:800;flex:none;font-variant-numeric:tabular-nums} .lt-ref button span{flex:1;min-width:0}
 .lt-ref button i{flex:none;font-style:normal;font-weight:800;width:1.1em;text-align:center}
 .lt-ref .m1 i{color:var(--ok)} .lt-ref .m2 i{color:var(--mid)} .lt-ref .m3 i{color:var(--ng)}
-.lt-tbl{font:.8em/1.6 -apple-system,"Segoe UI","Hiragino Sans",sans-serif;border-bottom:1px dotted var(--line);padding:.2em 0}
-.lt-end{text-align:center;color:var(--sub);font:.72em/1 -apple-system,"Segoe UI",sans-serif;padding:2em 0 0}
+.lt-tbl{font:clamp(12.5px,.86em,17px)/1.6 -apple-system,"Segoe UI","Hiragino Sans",sans-serif;border-bottom:1px dotted var(--line);padding:.2em 0}
+.lt-end{text-align:center;color:var(--sub);font:clamp(12px,.75em,14px)/1 -apple-system,"Segoe UI",sans-serif;padding:2em 0 0}
 .lt-on{animation:ltOn 2.4s ease-out forwards;border-left-color:var(--hitOn)}
 @keyframes ltOn{0%,35%{background:rgba(255,224,102,.30)}100%{background:rgba(255,224,102,.07)}}
 
@@ -305,7 +305,7 @@ body.dark .lt-kw{color:#ff8f8f}
 #lawText.par-dim .lt-par{color:var(--sub)} #lawText.par-dim .lt-par .lt-kw{color:inherit;font-weight:600}
 #lawText.par-fold p>.lt-par{cursor:pointer}
 #lawText.par-fold p>.lt-par:not(.open){font-size:0}
-#lawText.par-fold p>.lt-par:not(.open)::before{content:"（…）";font-size:calc(var(--lf,17px) * .82);color:var(--navy);background:var(--soft);border-radius:6px;padding:.05em .1em;font-family:-apple-system,"Segoe UI",sans-serif}
+#lawText.par-fold p>.lt-par:not(.open)::before{content:"（…）";font-size:calc(var(--lf,15px) * .82);color:var(--navy);background:var(--soft);border-radius:6px;padding:.05em .1em;font-family:-apple-system,"Segoe UI",sans-serif}
 #lawText.par-fold p>.lt-par.open{background:var(--soft);border-radius:4px}
 </style>
 </head>
@@ -1294,7 +1294,7 @@ function applyLawView() {
   $('#bLawView').textContent = tm ? '紙面' : '文字'; $('#bLawView').title = tm ? '本の紙面のまま見る' : '大きな文字で読む';
   for (const id of ['bLawSm', 'bLawBig', 'bLawKw', 'bLawPar']) $('#' + id).hidden = !tm;
   if (!tm) $('#lawBack').hidden = true;
-  box.style.setProperty('--lf', clamp(+A.S.lawFont || 17, 12, 30) + 'px');
+  box.style.setProperty('--lf', clamp(+A.S.lawFont || 15, 12, 30) + 'px');
   box.classList.toggle('kw-hide', !!A.S.lawHide); $('#bLawKw').classList.toggle('on', !!A.S.lawHide);
   box.classList.toggle('par-dim', par === 1); box.classList.toggle('par-fold', par === 2);
   $('#bLawPar').textContent = ['（ ）', '（薄）', '（…）'][par]; $('#bLawPar').classList.toggle('on', par > 0);
@@ -1902,7 +1902,7 @@ function bindUI() {
   $('#bLawClose').onclick = hideLaw;
   $('#bLawToMain').onclick = () => { const a = lawPos(); go(a.p, a.y, { off: 0, flash: false }); };
   $('#bLawView').onclick = () => setLawView(lawTextMode() ? 'pdf' : 'text');
-  const lawFont = d => { A.S.lawFont = clamp((+A.S.lawFont || 17) + d, 12, 30); saveS(); const a = lawTextPos(); applyLawView(); showLawText(a.p, a.y, false, true); };
+  const lawFont = d => { A.S.lawFont = clamp((+A.S.lawFont || 15) + d, 12, 30); saveS(); const a = lawTextPos(); applyLawView(); showLawText(a.p, a.y, false, true); };
   $('#bLawSm').onclick = () => lawFont(-1.5); $('#bLawBig').onclick = () => lawFont(1.5);
   { let tt = 0; $('#lawText').addEventListener('scroll', () => { if (!tt) tt = setTimeout(() => { tt = 0; updateLawTitle(); }, 120); }, { passive: true }); }
   $('#lawText').addEventListener('click', e => {
