@@ -1139,20 +1139,35 @@ function layoutSplit() {
 /* ---- 条文を「文字」で読む：紙面の行をつなぎ直して、大きな字・読みやすい幅で出す ---- */
 const LAWS = TOC.filter(t => t.lv === 2 && isLawPage(t.p)).sort((a, b) => a.p - b.p || a.y - b.y);
 const before = (p, y, q, z) => p < q || (p === q && y < z);
-const lawAt = (p, y) => { let r = LAWS[0]; for (const t of LAWS) if (!before(p, y + 3, t.p, t.y)) r = t; return r; };
+// 目次の位置は見出しの少し手前を指すので、法令の本当の始まり（法令名の行）を紙面から探しておく
+for (const t of LAWS) {
+  t.sp = t.p; t.sy = t.y;
+  find: for (let p = t.p; p <= Math.min(t.p + 1, NP); p++) for (const ln of D.text[p - 1]) { const x = ln[3][0]; if (x >= 430 && x < 470 && !before(p, ln[0], t.p, t.y - 3)) { t.sp = p; t.sy = ln[0]; break find; } }
+}
+const lawAt = (p, y) => { let r = LAWS[0]; for (const t of LAWS) if (!before(p, y + 1, t.sp, t.sy)) r = t; return r; };
+const HEAD_RE = /^●?第[0-9０-９一二三四五六七八九十百]+条/;
+function nextHead(p, y, key) { // 目次・リンクの飛び先が指している条の見出し。飛び先は見出しの 30〜40pt 手前に置かれている
+  const c = [];
+  for (let q = p; q <= Math.min(p + 1, NP) && (q === p || !c.length); q++) for (const ln of D.text[q - 1]) if (ln[3][0] < 430 && HEAD_RE.test(ln[2].trim()) && !before(q, ln[0], p, y - 4)) c.push({ p: q, y: ln[0], t: ln[2].trim() });
+  if (!c.length) return null;
+  const near = c.filter(h => h.p === p && h.y <= y + 80);
+  if (key) { const m = (near.length ? near : c.slice(0, 1)).find(h => artKey(h.t) === key) || c.slice(0, 6).find(h => artKey(h.t) === key); if (m) return m; } // 条の番号が分かっていれば、それで決める
+  if (!near.length) return c[0];
+  return near.reduce((a, h) => Math.abs(h.y - y - 34) < Math.abs(a.y - y - 34) ? h : a);
+}
 const lawText = { law: null, blocks: [], stack: [] };
 function lawBlocks(t) { // その法令の行を、条・項・号のまとまりに直す
-  const i = LAWS.indexOf(t), nx = LAWS[i + 1], end = nx ? [nx.p, nx.y - 3] : [LAW_END, 0], out = [];
+  const i = LAWS.indexOf(t), nx = LAWS[i + 1], end = nx ? [nx.sp, nx.sy - 1] : [LAW_END, 0], out = [];
   let cur = null;
   const push = (k, p, y, text) => { cur = { k, p, y, t: text }; out.push(cur); };
-  for (let p = t.p; p <= Math.min(end[0], NP); p++) for (const ln of D.text[p - 1]) {
-    if (before(p, ln[0], t.p, t.y - 3) || !before(p, ln[0], end[0], end[1])) continue;
+  for (let p = t.sp; p <= Math.min(end[0], NP); p++) for (const ln of D.text[p - 1]) {
+    if (before(p, ln[0], t.sp, t.sy - 1) || !before(p, ln[0], end[0], end[1])) continue;
     const x = ln[3][0], tx = ln[2].trim(); if (!tx) continue;
     if (x < 370) continue;                                   // 条番号の一覧（さくいん）
     if (x >= 430 && x < 470) continue;                       // 法令名（見出しに出す）
     if (x < 430) {
       if (/^↩/.test(tx)) push('ref', p, ln[0], tx);
-      else if (/^●?第[0-9０-９一二三四五六七八九十百]+条/.test(tx)) push('h', p, ln[0], tx);
+      else if (HEAD_RE.test(tx)) push('h', p, ln[0], tx);
       else if (cur && (cur.k === 'p' || cur.k === 'i')) cur.t += tx; // 項の続き
       else push('p', p, ln[0], tx);
     } else if (x < 560) push('p', p, ln[0], tx);
@@ -1250,9 +1265,10 @@ function renderLawText(t) {
   syncLawMarks();
 }
 function syncLawMarks() { for (const b of $$('#lawText .lt-ref button')) { const m = A.marks[+b.dataset.q]; b.className = m ? 'm' + m : ''; b.lastChild.textContent = m ? MARK_CH[m] : ''; } }
+const srcKey = src => !src ? '' : src.key || (src.r ? artKey(textInRect(src.p, src.r[0], src.r[1], src.r[2], src.r[3])) : '');
 // 押したリンクの文字（「第37条第4項」など）から、何項・何号を指しているかを読む
 function citeOf(src, key) {
-  if (!src || !key) return null;
+  if (!src || !src.r || !key) return null;
   const find = text => {
     const re = new RegExp(`第(${NUM})条((?:の${NUM})*)(?:第(${NUM})項)?(?:第(${NUM})号)?`, 'g'), got = new Map(); let m;
     while ((m = re.exec(text))) if (artKey(m[0]) === key && (m[3] || m[4])) { const c = { para: m[3] ? k2n(m[3]) : 0, item: m[4] ? k2n(m[4]) : 0 }; got.set(c.para + ':' + c.item, c); }
@@ -1266,12 +1282,12 @@ const lawTextMode = () => A.S.lawView !== 'pdf';
 function lawTextPos() { // いま文字表示のいちばん上に見えている所（紙面のページと位置）
   const box = $('#lawText'), top = box.getBoundingClientRect().top + 4;
   for (const n of box.querySelectorAll('[data-i]')) if (n.getBoundingClientRect().bottom > top) { const b = lawText.blocks[+n.dataset.i]; return { p: b.p, y: b.y, i: +n.dataset.i }; }
-  return lawText.law ? { p: lawText.law.p, y: lawText.law.y } : law.posAt(0);
+  return lawText.law ? { p: lawText.law.sp, y: lawText.law.sy } : law.posAt(0);
 }
 const lawPos = () => lawTextMode() ? lawTextPos() : law.posAt(14);
 function showLawText(p, y, flash, exact, src) { // exact: 本文中のその行へ（検索の一致など）。それ以外は目次・リンクの飛び先＝直後の条の見出しへ
-  const t = lawAt(p, y), box = $('#lawText'); if (lawText.law !== t) renderLawText(t);
-  let k = exact ? -1 : lawText.blocks.findIndex(b => b.k === 'h' && !before(b.p, b.y, p, y - 4));
+  const hd = exact ? null : nextHead(p, y, srcKey(src)), t = hd ? lawAt(hd.p, hd.y) : lawAt(p, y), box = $('#lawText'); if (lawText.law !== t) renderLawText(t);
+  let k = hd ? lawText.blocks.findIndex(b => b.k === 'h' && b.p === hd.p && Math.abs(b.y - hd.y) < 1) : -1;
   if (k < 0) { k = 0; lawText.blocks.forEach((b, i) => { if (!before(p, y + 6, b.p, b.y)) k = i; }); } // その位置を含むまとまり
   const n = box.querySelector(`[data-i="${k}"]`);
   if (!n) { box.scrollTop = 0; return; }
@@ -1594,7 +1610,7 @@ function buildToc() {
     const r = e.target.closest('[data-toc]'); if (!r) return;
     const t = TOC[+r.dataset.toc];
     if (e.target.closest('.tw')) { r.classList.toggle('open'); return; }
-    if (e.target.closest('.side')) { showLaw(t.p, t.y); if (!docked()) setDrawer(false); return; }
+    if (e.target.closest('.side')) { showLaw(t.p, t.y, false, { key: artKey(t.title) }); if (!docked()) setDrawer(false); return; }
     if (t.kids.length && !r.classList.contains('open')) r.classList.add('open');
     if (t.q) goQ(t.q, { push: true, flash: true }); else go(t.p, t.y);
   });
@@ -1880,7 +1896,7 @@ function bindUI() {
     const more = e.target.closest('[data-more]'); if (more) { const st = $('#findList').scrollTop; renderFind(+more.dataset.more); $('#findList').scrollTop = st; return; }
     const r = e.target.closest('.fr'); if (!r) return; const side = !!e.target.closest('.side');
     if (r.dataset.hit != null) gotoHit(+r.dataset.hit, side);
-    else { const t = TOC[+r.dataset.toc]; if (side) { showLaw(t.p, t.y); if (!docked()) setDrawer(false); } else if (t.q) goQ(t.q, { push: true, flash: true }); else go(t.p, t.y); }
+    else { const t = TOC[+r.dataset.toc]; if (side) { showLaw(t.p, t.y, false, { key: artKey(t.title) }); if (!docked()) setDrawer(false); } else if (t.q) goQ(t.q, { push: true, flash: true }); else go(t.p, t.y); }
   });
   // ペン
   $('#bInk').onclick = () => setInk(!A.ink); $('#bInkDone').onclick = () => setInk(false);
@@ -1996,7 +2012,7 @@ async function boot() {
     main.update(); law.update();
   } catch (e) { console.error(e); $('#loadText').textContent = 'PDF を開けませんでした：' + (e && e.message || e); $('.spin').hidden = true; }
 }
-window.__viewer = { A, D, Store, Sync, get main() { return main; }, get law() { return law; }, runSearch, go, setMode, setInk, exportPdf };
+window.__viewer = { A, D, Store, Sync, LAWS, lawBlocks, nextHead, lawAt, get main() { return main; }, get law() { return law; }, runSearch, go, setMode, setInk, exportPdf };
 boot();
 };
 </script>
