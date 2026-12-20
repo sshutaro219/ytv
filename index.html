@@ -13,7 +13,7 @@
 <style>:root{
   --navy:#1e4d8c; --navy2:#173b6c; --ink:#16202e; --sub:#5d6876; --line:#d9dee6; --bg:#eceff3; --panel:#fff;
   --soft:#f3f5f8; --acc:#1d4ed8; --ok:#1f9d55; --mid:#d98a00; --ng:#d32626; --hit:#ffe066; --hitOn:#ff9a3c;
-  --topH:48px; --studyH:54px; --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --topH:44px; --studyH:48px; --dw:320px; --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
 }
 body.dark{--ink:#e6e9ee;--sub:#9aa5b3;--line:#333b47;--bg:#14181e;--panel:#1d232c;--soft:#262d38;--navy:#6ea0e6;--navy2:#8bb4ee;--acc:#7aa7ff}
 *{box-sizing:border-box}
@@ -27,7 +27,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 
 /* ---------- top bar ---------- */
 #top{flex:none;height:calc(var(--topH) + var(--sat));padding:var(--sat) 6px 0;display:flex;align-items:center;gap:2px;background:var(--panel);border-bottom:1px solid var(--line);z-index:30;position:relative}
-.ib{width:40px;height:40px;border-radius:9px;display:grid;place-items:center;flex:none;color:var(--ink)}
+.ib{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;flex:none;color:var(--ink)}
 .ib:hover{background:var(--soft)} .ib:active{background:var(--line)} .ib:disabled{opacity:.28;pointer-events:none}
 .ib.on{background:var(--navy);color:#fff}
 .ib.sm{width:34px;height:34px}
@@ -58,21 +58,24 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 
 /* ---------- work area ---------- */
 #work{flex:1;min-height:0;display:flex;position:relative}
-#drawer{position:absolute;left:0;top:0;bottom:0;width:min(360px,88vw);background:var(--panel);border-right:1px solid var(--line);z-index:20;display:flex;flex-direction:column;
+#drawer{position:absolute;left:0;top:0;bottom:0;width:min(var(--dw),88vw);background:var(--panel);border-right:1px solid var(--line);z-index:20;display:flex;flex-direction:column;
   transform:translateX(-102%);transition:transform .18s ease;box-shadow:6px 0 24px rgba(0,0,0,.12)}
 body.drawer #drawer{transform:none}
 @media (min-width:900px){
-  #drawer{position:relative;transform:none;box-shadow:none;flex:none;margin-left:calc(-1 * min(360px,88vw));transition:margin-left .18s ease}
+  #drawer{position:relative;transform:none;box-shadow:none;flex:none;margin-left:calc(-1 * min(var(--dw),88vw));transition:margin-left .18s ease}
   body.drawer #drawer{margin-left:0}
 }
-.tabs{display:flex;align-items:center;gap:2px;padding:6px 6px 0;border-bottom:1px solid var(--line);flex:none}
-.tabs button[data-tab]{height:38px;padding:0 14px;font-size:14px;color:var(--sub);border-bottom:2.5px solid transparent}
+.tabs{display:flex;align-items:center;gap:2px;padding:0 4px 0;border-bottom:1px solid var(--line);flex:none}
+.tabs button[data-tab]{height:36px;padding:0 13px;font-size:13.5px;color:var(--sub);border-bottom:2.5px solid transparent}
 .tabs button[data-tab].on{color:var(--navy);font-weight:700;border-color:var(--navy)}
 .tabs .x{margin-left:auto}
 .tab{display:none;flex:1;min-height:0;flex-direction:column}
 .tab.on{display:flex}
 .scroll{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.filters{padding:8px 8px 6px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px;flex:none}
+.filters{padding:5px 6px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px;flex:none}
+.filters .chips{flex-wrap:nowrap;gap:4px;overflow-x:auto;scrollbar-width:none} .filters .chips::-webkit-scrollbar{display:none}
+.filters .chips button{height:26px;padding:0 8px;border-radius:13px;font-size:12px;flex:none}
+.filters .lbl{flex:none;align-self:center;font-size:11px;color:var(--sub);margin:0 1px 0 2px;white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:5px}
 .chips button{height:30px;padding:0 10px;border-radius:15px;background:var(--soft);font-size:12.5px;color:var(--sub);white-space:nowrap}
 .chips button.on{background:var(--navy);color:#fff;font-weight:600}
@@ -142,7 +145,6 @@ body.stack #divider i{width:44px;height:4px}
 #lawHead{flex:none;height:40px;display:flex;align-items:center;gap:2px;padding:0 4px 0 12px;background:var(--panel);border-bottom:1px solid var(--line)}
 #lawTitle{flex:1;min-width:0;font-size:13px;font-weight:700;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pane{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;outline:none;position:relative;overscroll-behavior:contain}
-.pane.pinching{overflow:hidden}
 body.ink .pane,body.penNear .pane{touch-action:none}
 body.ink .pages,body.penNear .pages,body.ink .page,body.penNear .page{touch-action:none}
 .pages{width:max-content;min-width:100%;padding:10px 6px 60px}
@@ -192,7 +194,7 @@ body.mode-c .cz{display:block}
 
 /* ---------- study bar ---------- */
 #study{flex:none;height:calc(var(--studyH) + var(--sab));padding:0 6px var(--sab);display:flex;align-items:center;gap:5px;background:var(--panel);border-top:1px solid var(--line);z-index:25}
-#study button{height:42px;border-radius:10px;flex:none}
+#study button{height:38px;border-radius:10px;flex:none}
 #study .nav{width:44px;display:grid;place-items:center;background:var(--soft)}
 #study .nav:active{background:var(--line)}
 #studyInfo{flex:1;min-width:0;display:flex;align-items:baseline;gap:7px;padding:0 4px;cursor:pointer}
@@ -255,6 +257,14 @@ body.noq #marks,body.noq #bNote,body.noq #bReveal{display:none}
 #unlock button{height:46px;border-radius:10px;background:var(--navy);color:#fff;font-weight:700;font-size:15px}
 #unlock small{color:var(--sub);font-size:12px;line-height:1.6}
 #unlock small.ng{color:var(--ng)}
+
+/* ---------- 左メニューの幅をつまんで変える ---------- */
+#drawerGrip{position:absolute;top:0;bottom:0;right:-7px;width:14px;cursor:col-resize;touch-action:none;z-index:21;display:grid;place-items:center}
+#drawerGrip i{width:3px;height:36px;border-radius:2px;background:var(--line);opacity:0;transition:opacity .12s}
+#drawerGrip:hover i,body.dwDrag #drawerGrip i{opacity:1;background:var(--navy)}
+@media (hover:none){#drawerGrip i{opacity:.9}}
+body:not(.drawer) #drawerGrip{display:none}
+body.dwDrag #drawer{transition:none} body.dwDrag{user-select:none;-webkit-user-select:none;cursor:col-resize}
 </style>
 </head>
 <body class="mode-all h-s h-a h-j h-k h-c">
@@ -336,6 +346,7 @@ body.noq #marks,body.noq #bNote,body.noq #bReveal{display:none}
     <section class="tab" id="tab-memo">
       <div class="scroll" id="memoList"></div>
     </section>
+    <div id="drawerGrip" title="ドラッグで幅を変える（ダブルクリックで元の幅）"><i></i></div>
   </aside>
 
   <div id="split">
@@ -888,18 +899,43 @@ class Pane {
   /* ---- 拡大縮小：2 本指のピンチ、Ctrl+ホイール（トラックパッドのピンチ） ---- */
   bindZoom() {
     const root = this.root, fingers = e => [...e.touches].filter(t => t.touchType !== 'stylus');
-    let pinch = null, pan = null, vel = null, raf = 0;
+    let pinch = null, pan = null, raf = 0, rx = 0, ry = 0;
     const stopInertia = () => { cancelAnimationFrame(raf); raf = 0; };
     const palm = t => (t.radiusX || 0) > 28 || (t.radiusY || 0) > 28;
+    // 端数をためて動かす（1px 未満の動きを捨てないので、ゆっくり動かしても引っかからない）
+    const scrollBy = (dx, dy) => {
+      rx += dx; ry += dy; const ix = Math.round(rx), iy = Math.round(ry); rx -= ix; ry -= iy;
+      if (ix) root.scrollLeft += ix; if (iy) root.scrollTop += iy;
+    };
+    // 指を離したあとの惰性。速さは px/ms、時間で減衰させるので画面の更新頻度によらず同じ感触になる
+    const fling = (vx, vy) => {
+      if (Math.hypot(vx, vy) < 0.12) return;
+      let last = performance.now();
+      const stepf = now => {
+        const dt = Math.min(40, now - last); last = now;
+        scrollBy(-vx * dt, -vy * dt); const k = Math.exp(-dt / 320); vx *= k; vy *= k;
+        raf = Math.hypot(vx, vy) > 0.02 ? requestAnimationFrame(stepf) : 0;
+      };
+      raf = requestAnimationFrame(stepf);
+    };
+    const track = (g, x, y) => { // 直近 0.1 秒の動きから速さを見積もる（細かく届くイベントに振り回されない）
+      const now = performance.now(), dx = x - g.x, dy = y - g.y, h = g.h || (g.h = [[g.t, g.x, g.y]]);
+      h.push([now, x, y]); while (h.length > 2 && now - h[0][0] > 100) h.shift();
+      const dt = Math.max(8, now - h[0][0]); g.vx = (x - h[0][1]) / dt; g.vy = (y - h[0][2]) / dt; g.x = x; g.y = y; g.t = now;
+      return [dx, dy];
+    };
+    const mid = ts => [(ts[0].clientX + ts[1].clientX) / 2, (ts[0].clientY + ts[1].clientY) / 2, Math.hypot(ts[0].clientX - ts[1].clientX, ts[0].clientY - ts[1].clientY) || 1];
     root.addEventListener('scroll', () => { const k = this.stroke; if (k && (root.scrollTop !== k.sy || root.scrollLeft !== k.sx)) { root.scrollTop = k.sy; root.scrollLeft = k.sx; } }); // 書いている間は画面を固定
     root.addEventListener('touchstart', e => {
-      stopInertia();
+      stopInertia(); rx = ry = 0;
       const ts = fingers(e);
       if (penBusy() || this.stroke) { pan = null; if ((A.ink || Pen.near) && e.cancelable) e.preventDefault(); return; }
       if (ts.length === 2) {
+        if (!e.cancelable) { pinch = null; return; } // すでにブラウザ自身がスクロール中 → 任せる
         e.preventDefault(); pan = null;
-        const d = Math.hypot(ts[0].clientX - ts[1].clientX, ts[0].clientY - ts[1].clientY) || 1;
-        pinch = { d, s: this.scale }; root.classList.add('pinching'); this.fit = false;
+        const [x, y, d] = mid(ts);
+        // 2 本指：そのまま動かせばスクロール、指の間隔を変えたときだけ拡大縮小
+        pinch = { d, s: this.scale, zoom: false, x, y, t: performance.now(), vx: 0, vy: 0 }; root.classList.add('pinching');
       } else if (ts.length === 1 && (A.ink || Pen.near) && e.touches.length === 1 && !palm(ts[0])) {
         pan = { x: ts[0].clientX, y: ts[0].clientY, t: performance.now(), vx: 0, vy: 0 };
       }
@@ -908,25 +944,26 @@ class Pane {
       const ts = fingers(e);
       if (Pen.down || this.stroke) { pan = null; if (e.cancelable) e.preventDefault(); return; }
       if (pinch && ts.length >= 2) {
-        e.preventDefault();
-        const d = Math.hypot(ts[0].clientX - ts[1].clientX, ts[0].clientY - ts[1].clientY) || 1;
-        this.setScale(pinch.s * d / pinch.d, (ts[0].clientX + ts[1].clientX) / 2, (ts[0].clientY + ts[1].clientY) / 2);
+        if (e.cancelable) e.preventDefault();
+        const [x, y, d] = mid(ts), [dx, dy] = track(pinch, x, y);
+        scrollBy(-dx, -dy);
+        if (!pinch.zoom && (Math.abs(d - pinch.d) > 22 && Math.abs(d / pinch.d - 1) > 0.07)) { pinch.zoom = true; pinch.d = d; pinch.s = this.scale; this.fit = false; } // ここから拡大縮小。飛ばないよう今の間隔を基準にする
+        if (pinch.zoom) this.setScale(pinch.s * d / pinch.d, x, y);
       } else if (pan && ts.length === 1) { // ペンモード中は指 1 本で自前スクロール
         if (e.cancelable) e.preventDefault();
-        const now = performance.now(), dx = ts[0].clientX - pan.x, dy = ts[0].clientY - pan.y, dt = Math.max(1, now - pan.t);
-        root.scrollLeft -= dx; root.scrollTop -= dy;
-        pan.vx = .7 * dx / dt + .3 * pan.vx; pan.vy = .7 * dy / dt + .3 * pan.vy; pan.x = ts[0].clientX; pan.y = ts[0].clientY; pan.t = now;
+        const [dx, dy] = track(pan, ts[0].clientX, ts[0].clientY);
+        scrollBy(-dx, -dy);
       }
     }, { passive: false });
     const end = e => {
       const ts = fingers(e);
-      if (pinch && ts.length < 2) { pinch = null; root.classList.remove('pinching'); A.S.zoom = this.name === 'main' ? this.scale : A.S.zoom; saveS(); this.update(); }
+      if (pinch && ts.length < 2) {
+        const g = pinch; pinch = null; root.classList.remove('pinching');
+        if (g.zoom) { A.S.zoom = this.name === 'main' ? this.scale : A.S.zoom; saveS(); this.update(); }
+        else if (performance.now() - g.t < 80) fling(g.vx, g.vy);
+      }
       if (pan && ts.length === 0) {
-        if (performance.now() - pan.t < 60 && Math.hypot(pan.vx, pan.vy) > 0.25) {
-          vel = { x: pan.vx * 16, y: pan.vy * 16 };
-          const stepf = () => { root.scrollLeft -= vel.x; root.scrollTop -= vel.y; vel.x *= .95; vel.y *= .95; raf = Math.hypot(vel.x, vel.y) > .4 ? requestAnimationFrame(stepf) : 0; };
-          raf = requestAnimationFrame(stepf);
-        }
+        if (performance.now() - pan.t < 80) fling(pan.vx, pan.vy);
         pan = null;
       }
     };
@@ -1340,9 +1377,9 @@ function markCurrentRow(loc, scroll) {
 function updateChips() {
   const c = [0, 0, 0, 0]; for (const q of Q) c[A.marks[q.n] || 0]++;
   const mk = (v, cls, label) => `<button data-fm="${v}" class="${cls}${String(A.S.fMark) === String(v) ? ' on' : ''}">${label}</button>`;
-  $('#markChips').innerHTML = mk('all', '', `すべて ${Q.length}`) + mk('none', '', `未 ${c[0]}`) + mk(1, 'c1', `<b>○</b>${c[1]}`) + mk(2, 'c2', `<b>△</b>${c[2]}`) + mk(3, 'c3', `<b>×</b>${c[3]}`) + mk('weak', '', `△×だけ`);
+  $('#markChips').innerHTML = mk('all', '', `全 ${Q.length}`) + mk('none', '', `未 ${c[0]}`) + mk(1, 'c1', `<b>○</b>${c[1]}`) + mk(2, 'c2', `<b>△</b>${c[2]}`) + mk(3, 'c3', `<b>×</b>${c[3]}`) + mk('weak', '', `△×`);
   const rk = (v, label) => `<button data-fr="${v}" class="${A.S.fRank === v ? 'on' : ''}">${label}</button>`;
-  $('#rankChips').innerHTML = rk(0, '出題可能性：全部') + rk(3, '3以上') + rk(4, '4以上') + rk(5, '5（必出）');
+  $('#rankChips').innerHTML = '<span class="lbl">出題度</span>' + rk(0, '全部') + rk(3, '3以上') + rk(4, '4以上') + rk(5, '5 必出');
 }
 function applyFilter() {
   let n = 0; for (const q of Q) { const ok = matchFilter(q); if (ok) n++; if (q.toc && q.toc.row) q.toc.row.classList.toggle('fx', !ok); }
@@ -1372,6 +1409,16 @@ $('#memoList').addEventListener('click', e => { const r = e.target.closest('.mr'
 
 /* ================= 画面の部品 ================= */
 const docked = () => innerWidth >= 900;
+// 左メニューの幅：右端をつまんで変える（端末ごとに覚える）
+const applyDw = () => document.documentElement.style.setProperty('--dw', clamp(+A.S.dw || 320, 200, 720) + 'px');
+function bindDrawerGrip() {
+  const g = $('#drawerGrip'); let d = null;
+  g.addEventListener('pointerdown', e => { d = { x: e.clientX, w: $('#drawer').getBoundingClientRect().width }; try { g.setPointerCapture(e.pointerId); } catch (_) {} document.body.classList.add('dwDrag'); e.preventDefault(); });
+  g.addEventListener('pointermove', e => { if (!d) return; A.S.dw = Math.round(clamp(d.w + e.clientX - d.x, 200, Math.min(720, innerWidth * (docked() ? .6 : .88)))); applyDw(); });
+  const up = () => { if (!d) return; d = null; document.body.classList.remove('dwDrag'); saveS(); };
+  g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+  g.addEventListener('dblclick', () => { A.S.dw = 320; applyDw(); saveS(); });
+}
 function setDrawer(on) {
   document.body.classList.toggle('drawer', on); $('#bDrawer').classList.toggle('on', on);
   if (on) { if (A.S.tab === 'memo') renderMemo(); markCurrentRow(null, true); }
@@ -1671,7 +1718,7 @@ async function boot() {
     if (on) { for (const id in on) if (on[id] && on[id].t) Store.set('note:' + id, on[id], true); Store.set('notes', undefined); }
   }
   Object.assign(A.S, Store.get('settings', {}), Store.get('local', {})); A.S.hide = Object.assign({ s: 1, a: 1, j: 1, k: 1, c: 1 }, A.S.hide);
-  A.marks = {}; A.notes = {};
+  A.marks = {}; A.notes = {}; applyDw();
   for (const k in Store.mem) { if (k.startsWith('mark:')) A.marks[+k.slice(5)] = Store.mem[k]; else if (k.startsWith('note:') && Store.mem[k] && Store.mem[k].t) A.notes[k.slice(5)] = Store.mem[k]; }
   $('#pageTot').textContent = '/ ' + NP; $('#pageIn').max = NP;
   buildIndex(); buildToc(); updateChips(); applyMode(); setTab(A.S.tab === 'memo' ? 'toc' : A.S.tab);
@@ -1685,6 +1732,7 @@ async function boot() {
   if (!Store.get('seenHelp')) { Store.set('seenHelp', 1); help(); }
   for (const ev of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(ev, () => { userMoved = true; }, { capture: true, passive: true, once: true });
   $('#bSyncNow').onclick = () => Sync.run();
+  bindDrawerGrip();
   Sync.init();
   try {
     const wurl = URL.createObjectURL(new Blob([$('#pdfworker').textContent], { type: 'text/javascript' }));
