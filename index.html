@@ -12,7 +12,7 @@
 <meta name="robots" content="noindex,nofollow">
 <style>:root{
   --navy:#1e4d8c; --navy2:#173b6c; --ink:#16202e; --sub:#5d6876; --line:#d9dee6; --bg:#eceff3; --panel:#fff;
-  --soft:#f3f5f8; --acc:#1d4ed8; --ok:#1f9d55; --mid:#d98a00; --ng:#d32626; --hit:#ffe066; --hitOn:#ff9a3c;
+  --soft:#f3f5f8; --acc:#1d4ed8; --ok:#1f9d55; --top:#1d4ed8; --mid:#d98a00; --ng:#d32626; --hit:#ffe066; --hitOn:#ff9a3c;
   --topH:44px; --studyH:48px; --dw:320px; --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
 }
 body.dark{--ink:#e6e9ee;--sub:#9aa5b3;--line:#333b47;--bg:#14181e;--panel:#1d232c;--soft:#262d38;--navy:#6ea0e6;--navy2:#8bb4ee;--acc:#7aa7ff}
@@ -80,7 +80,7 @@ body.drawer #drawer{transform:none}
 .chips button{height:30px;padding:0 10px;border-radius:15px;background:var(--soft);font-size:12.5px;color:var(--sub);white-space:nowrap}
 .chips button.on{background:var(--navy);color:#fff;font-weight:600}
 .chips button b{font-weight:700;margin-right:2px}
-.chips .c1 b{color:var(--ok)} .chips .c2 b{color:var(--mid)} .chips .c3 b{color:var(--ng)} .chips button.on b{color:#fff}
+.chips .c4 b{color:var(--top)} .chips .c1 b{color:var(--ok)} .chips .c2 b{color:var(--mid)} .chips .c3 b{color:var(--ng)} .chips button.on b{color:#fff}
 
 /* outline */
 #tocList{padding:4px 0 30px}
@@ -102,7 +102,7 @@ body.drawer #drawer{transform:none}
 .rk.r5{background:#a32222;border-color:#a32222}
 .rk.r3{border-width:2px}
 .mm{flex:none;width:18px;text-align:center;font-weight:800;font-size:13px}
-.mm.m1{color:var(--ok)} .mm.m2{color:var(--mid)} .mm.m3{color:var(--ng)}
+.mm.m4{color:var(--top)} .mm.m1{color:var(--ok)} .mm.m2{color:var(--mid)} .mm.m3{color:var(--ng)}
 .t3.fx{display:none}
 .side{flex:none;width:30px;height:30px;border-radius:7px;display:grid;place-items:center;color:var(--sub)}
 .side svg{width:16px;height:16px}
@@ -183,7 +183,7 @@ body.mode-c .cz{display:block}
 
 /* question mark badge */
 .qm{width:25px;height:19px;border-radius:5px;font-size:12px;font-weight:800;line-height:1;display:grid;place-items:center;color:#b8c0cb;border:.8px dashed #c5ccd6;background:rgba(255,255,255,.85)}
-.qm.m1{color:#fff;background:var(--ok);border:0} .qm.m2{color:#fff;background:var(--mid);border:0} .qm.m3{color:#fff;background:var(--ng);border:0}
+.qm.m4{color:#fff;background:var(--top);border:0} .qm.m1{color:#fff;background:var(--ok);border:0} .qm.m2{color:#fff;background:var(--mid);border:0} .qm.m3{color:#fff;background:var(--ng);border:0}
 
 /* notes */
 .note,.noteEdit{font-family:inherit;font-size:9px;line-height:1.4;color:#12357a;white-space:pre-wrap;word-break:break-all;line-break:anywhere;padding:1px 2px;margin:0;border-radius:2px;cursor:text;min-height:12px}
@@ -202,7 +202,7 @@ body.mode-c .cz{display:block}
 #sTitle{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
 #marks{display:flex;gap:4px}
 #marks button{width:44px;font-size:18px;font-weight:800;background:var(--soft);line-height:1}
-#marks .m1{color:var(--ok)} #marks .m2{color:var(--mid)} #marks .m3{color:var(--ng)}
+#marks .m4{color:var(--top)} #marks .m4.on{background:var(--top);color:#fff} #marks .m1{color:var(--ok)} #marks .m2{color:var(--mid)} #marks .m3{color:var(--ng)}
 #marks .m1.on{background:var(--ok);color:#fff} #marks .m2.on{background:var(--mid);color:#fff} #marks .m3.on{background:var(--ng);color:#fff}
 #bNote{width:44px;display:grid;place-items:center;background:var(--soft)}
 #bReveal{padding:0 14px;background:var(--navy);color:#fff;font-weight:700;font-size:14px;min-width:72px}
@@ -290,7 +290,7 @@ body.dwDrag #drawer{transition:none} body.dwDrag{user-select:none;-webkit-user-s
 .lt-ref button{display:flex;width:100%;align-items:baseline;gap:.6em;text-align:left;padding:.35em .6em;margin-top:3px;border-radius:8px;background:var(--soft);color:var(--ink);font-weight:500;line-height:1.4}
 .lt-ref button b{color:var(--navy);font-weight:800;flex:none;font-variant-numeric:tabular-nums} .lt-ref button span{flex:1;min-width:0}
 .lt-ref button i{flex:none;font-style:normal;font-weight:800;width:1.1em;text-align:center}
-.lt-ref .m1 i{color:var(--ok)} .lt-ref .m2 i{color:var(--mid)} .lt-ref .m3 i{color:var(--ng)}
+.lt-ref .m4 i{color:var(--top)} .lt-ref .m1 i{color:var(--ok)} .lt-ref .m2 i{color:var(--mid)} .lt-ref .m3 i{color:var(--ng)}
 .lt-tbl{font:clamp(12.5px,.86em,17px)/1.6 -apple-system,"Segoe UI","Hiragino Sans",sans-serif;border-bottom:1px dotted var(--line);padding:.2em 0}
 .lt-end{text-align:center;color:var(--sub);font:clamp(12px,.75em,14px)/1 -apple-system,"Segoe UI",sans-serif;padding:2em 0 0}
 .lt-on{animation:ltOn 2.4s ease-out forwards;border-left-color:var(--hitOn)}
@@ -429,6 +429,7 @@ body.dark .lt-kw{color:#ff8f8f}
   <button class="nav" id="bPrevQ" title="前の問い (←)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div id="studyInfo"><span id="sNum"></span><span id="sTitle"></span></div>
   <div id="marks">
+    <button data-m="4" class="m4" title="完ぺき・道場の箱4 (4)">◎</button>
     <button data-m="1" class="m1" title="言えた (1)">○</button>
     <button data-m="2" class="m2" title="あやしい (2)">△</button>
     <button data-m="3" class="m3" title="言えなかった (3)">×</button>
@@ -759,7 +760,9 @@ function pathD(d) { // d = [x,y,...] を 10 倍した整数。なめらかな曲
   return s + `L${f(2 * n - 2)} ${f(2 * n - 1)}`;
 }
 const MASK_LABEL = { s: '芯', a: '答', j: '条文', b: '本文', k: '解説', c: '根拠' };
-const MARK_CH = { 1: '○', 2: '△', 3: '×' };
+const MARK_CH = { 1: '○', 2: '△', 3: '×', 4: '◎' };
+/* 印をタップしたときの順：・→○→△→×→◎→・（◎＝スライド道場の箱4。道場の判定もここに入る） */
+const MARK_NEXT = { 0: 1, 1: 2, 2: 3, 3: 4, 4: 0 };
 
 /* ================= ペンの検知 =================
    ペンが画面に近づいた時点で、ブラウザ任せのスクロールを止める（そうしないと Windows ではペン先で画面が動く）。
@@ -1106,7 +1109,7 @@ class Pane {
       if (t.closest('.noteEdit')) return;
       if (A.ink && A.tool === 'text') { const r = pe.getBoundingClientRect(); newNote(this, st, (e.clientX - r.left) / this.scale, (e.clientY - r.top) / this.scale); return; }
       const mk = t.closest('.mk,.cz'); if (mk) { reveal([mk.dataset.k], true); return; }
-      const qm = t.closest('.qm'); if (qm) { const n = +qm.dataset.q; setMark(n, ((A.marks[n] || 0) + 1) % 4); return; }
+      const qm = t.closest('.qm'); if (qm) { const n = +qm.dataset.q; setMark(n, MARK_NEXT[A.marks[n] || 0] || 0); return; }
       const lk = t.closest('.lk'); if (lk) { e.preventDefault(); follow(this, +lk.dataset.p, +lk.dataset.y, { p, r: lk.dataset.r.split(',').map(Number) }); return; }
       // 開いた目隠しをもう一度タップ → 隠し直す（文字をなぞって選んだ直後は何もしない）
       if (A.S.mode === 'all' || !getSelection().isCollapsed) return;
@@ -1629,9 +1632,9 @@ function markCurrentRow(loc, scroll) {
   }
 }
 function updateChips() {
-  const c = [0, 0, 0, 0]; for (const q of Q) c[A.marks[q.n] || 0]++;
+  const c = [0, 0, 0, 0, 0]; for (const q of Q) c[A.marks[q.n] || 0]++;
   const mk = (v, cls, label) => `<button data-fm="${v}" class="${cls}${String(A.S.fMark) === String(v) ? ' on' : ''}">${label}</button>`;
-  $('#markChips').innerHTML = mk('all', '', `全 ${Q.length}`) + mk('none', '', `未 ${c[0]}`) + mk(1, 'c1', `<b>○</b>${c[1]}`) + mk(2, 'c2', `<b>△</b>${c[2]}`) + mk(3, 'c3', `<b>×</b>${c[3]}`) + mk('weak', '', `△×`);
+  $('#markChips').innerHTML = mk('all', '', `全 ${Q.length}`) + mk('none', '', `未 ${c[0]}`) + mk(4, 'c4', `<b>◎</b>${c[4]}`) + mk(1, 'c1', `<b>○</b>${c[1]}`) + mk(2, 'c2', `<b>△</b>${c[2]}`) + mk(3, 'c3', `<b>×</b>${c[3]}`) + mk('weak', '', `△×`);
   const rk = (v, label) => `<button data-fr="${v}" class="${A.S.fRank === v ? 'on' : ''}">${label}</button>`;
   $('#rankChips').innerHTML = '<span class="lbl">出題度</span>' + rk(0, '全部') + rk(3, '3以上') + rk(4, '4以上') + rk(5, '5 必出');
 }
@@ -1715,7 +1718,7 @@ function help() {
   <table>
   <tr><td>問いだけ</td><td>芯・答え・条文・解説を隠します。隠れた所をタップするとそこだけ開き、開いた所をもう一度タップすると隠れます。下の「答え」でその問いを全部開閉、もう一度「問いだけ」を押すと全部隠し直します。</td></tr>
   <tr><td>穴埋め</td><td>赤い太字（覚える語）だけを隠します。タップで開き、もう一度タップで隠れます。</td></tr>
-  <tr><td>○ △ ×</td><td>言えた・あやしい・言えなかった、の印。目次の上で「×だけ」「出題可能性4以上」などに絞ると、← → がその問いだけを順に回ります。</td></tr>
+  <tr><td>◎ ○ △ ×</td><td>言えた・あやしい・言えなかった、の印（タップするたびに ○→△→×→◎→なし）。◎は法規スライド道場の箱4で、道場の判定もここに入ります。目次の上で「×だけ」「出題可能性4以上」などに絞ると、← → がその問いだけを順に回ります。</td></tr>
   <tr><td>条文</td><td>青い条文名や ▶条文 をタップすると、問いを見たまま法令集が横（縦持ちでは下）に開きます。条文の ↩ № で問いへ戻れます。</td></tr>
   <tr><td>検索</td><td>ことば・№・「学教法 37条」。ページの文字をなぞって選ぶと、そのまま検索できます。</td></tr>
   <tr><td>ペン</td><td>ペンで書き始めると自動でペンモードになります（指はスクロール、2本指で拡大）。T の道具や下のメモボタンでキーボード入力。問いの下の点線に沿って入ります。</td></tr>
@@ -1966,7 +1969,7 @@ function bindUI() {
     else if (k === ' ' && A.S.mode !== 'all' && A.curQ) { e.preventDefault(); toggleReveal(); }
     else if (k === ' ' || k === 'PageDown' || k === 'PageUp') { e.preventDefault(); main.root.scrollBy({ top: (k === 'PageUp' || e.shiftKey ? -1 : 1) * main.root.clientHeight * 0.85 }); }
     else if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); main.root.scrollBy({ top: (k === 'ArrowUp' ? -1 : 1) * 90 }); }
-    else if ((k === '1' || k === '2' || k === '3') && A.curQ) setMark(A.curQ.n, A.marks[A.curQ.n] === +k ? 0 : +k);
+    else if ((k === '1' || k === '2' || k === '3' || k === '4') && A.curQ) setMark(A.curQ.n, A.marks[A.curQ.n] === +k ? 0 : +k);
     else if (k === '0' && A.curQ) setMark(A.curQ.n, 0);
     else if (k === 'n') { e.preventDefault(); noteForCurrent(); }
     else if (k === 'p') setInk(!A.ink);
