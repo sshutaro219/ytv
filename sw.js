@@ -1,5 +1,5 @@
 // オフラインでも開けるように、アプリ本体と本のデータを端末に置いておく。
-const APP = 'ytv-app-bd72ddaa8004', BOOK = 'ytv-book-e73dc5f4d9d8';
+const APP = 'ytv-app-bd72ddaa8004', BOOK = 'ytv-book-45a9ab90da5f';
 const APP_FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil((async () => {
   await (await caches.open(APP)).addAll(APP_FILES.map(u => new Request(u, { cache: 'reload' })));
