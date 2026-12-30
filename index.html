@@ -465,6 +465,23 @@ body.dark #jgBack{color:#10151c}
   .jgOpts{gap:5px 6px} #jg .jgOpts .seg.sm button{padding:0 7px}
   .jgLead{display:none}
 }
+
+/* 引き出しのタブ（目次・検索・メモ・条号）は必ず横1行に。幅が足りないときは横に送る */
+.tabs{overflow-x:auto;scrollbar-width:none} .tabs::-webkit-scrollbar{display:none}
+.tabs button[data-tab],.tabs .jgTab{flex:none;white-space:nowrap;padding:0 9px}
+.tabs .x{flex:none}
+/* 条文の全文（出題の答え・条のくわしい画面） */
+.jbun{margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.jbun summary{padding:9px 12px;font-size:13px;font-weight:700;color:var(--navy);cursor:pointer}
+.jbunT{padding:2px 14px 12px;font-size:15.5px;line-height:1.85;color:var(--ink);background:var(--panel);border-radius:0 0 10px 10px;border-top:1px solid var(--line);-webkit-user-select:text;user-select:text}
+.jbunT p{margin:8px 0 0}
+.jbunT p b{margin-right:.6em;color:var(--navy)}
+.jbunT .jb-i{padding-left:1.6em;text-indent:-1.6em}
+.jbunT .jb-i b{margin-right:.6em}
+.jbunT .jb-t{margin:6px 0 0;font-size:13.5px;line-height:1.6;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+.jbunNo{margin:10px 0 0;font-size:12.5px;color:var(--sub)}
+.jdr .jbun{grid-column:1/-1;margin-top:4px}
+.jdBtns .mini{height:38px}
 </style>
 </head>
 <body class="mode-all h-s h-a h-j h-k h-c">
@@ -749,6 +766,10 @@ const node = (r, cls) => `<button class="jnode ${cls || ''}" data-go="${esc(r.id
 const seg = (key, opts, cur) => `<div class="seg sm" data-set="${key}">${opts.map(([v, t]) => `<button data-v="${v}" class="${String(cur) === String(v) ? 'on' : ''}">${t}</button>`).join('')}</div>`;
 const lawChips = () => `<div class="chips jgLaws"><button data-law="" class="${S.laws.length ? '' : 'on'}">全法令</button>${LAWS.map(l => `<button data-law="${esc(l.a)}" class="${S.laws.includes(l.a) ? 'on' : ''}" style="--c:${l.c}">${esc(l.a)}</button>`).join('')}</div>`;
 
+const bun = (r, open) => { // その条の全文（本の法令集から）
+  const h = api.lawHtml ? api.lawHtml(r.l.L, r.n) : '';
+  return h ? `<details class="jbun"${open ? ' open' : ''}><summary>条文の全文　${esc(r.a)} ${esc(artLabel(r.n))}</summary><div class="jbunT">${h}</div></details>` : `<p class="jbunNo">${esc(r.a)} ${esc(artLabel(r.n))} の全文は、本の法令集に入っていません。</p>`;
+};
 let revealed = new Set(), listOrder = null, quiz = null, detStack = [];
 function render() {
   $$('#jgView button', root).forEach(b => b.classList.toggle('on', b.dataset.v === S.view));
@@ -806,7 +827,8 @@ function openDet(id, push) {
     <div class="jdRec">記録　内容を答える ${m(o.c)}　条号を答える ${m(o.n)}　つながり ${m(o.r)}</div>
     ${relBlock('▲ 上位・一般（もとになる条）', 'up', r.up, 'up')}${relBlock('▼ 下位・特例（これを受ける条）', 'down', r.down, 'down')}${relBlock('◆ 対比・関連（取り違えやすい条、関わる条）', 'side', r.side, 'side')}
     ${nrel(r) ? '' : '<p class="jgEmpty">この条には、つながりを登録していません。</p>'}
-    <div class="jdBtns">${has ? `<button class="pri" id="jdLaw">条文を開く</button>` : `<span class="jdNo">この条の条文は、本の法令集にありません</span>`}</div></div>`;
+    ${bun(r, true)}
+    <div class="jdBtns">${has ? `<button class="mini" id="jdLaw">本の法令集で開く</button>` : ''}</div></div>`;
   det.hidden = false; det.scrollTop = 0;
 }
 
@@ -874,12 +896,13 @@ function startQuiz(rows, opt) {
 }
 function answerHtml(it) {
   const r = it.r;
-  if (it.d === 'r') { const list = r[it.rk]; return `<div class="qa-rel">` + list.map(x => `<div class="jdr"><span class="jk k-${x.e.k}">${esc(x.e.k)}</span>${node(x.o)}<p>${esc(x.e.n)}</p></div>`).join('') + `</div>`; }
+  if (it.d === 'r') { const list = r[it.rk]; return `<div class="qa-rel">` + list.map(x => `<div class="jdr"><span class="jk k-${x.e.k}">${esc(x.e.k)}</span>${node(x.o)}<p>${esc(x.e.n)}</p>${bun(x.o, list.length === 1)}</div>`).join('') + `</div>` + bun(r, false); }
   const same = it.d === 'n' && S.lawhide ? TITLES.get(r.t).filter(x => x !== r) : [];
   const rl = [...r.up.map(x => ['▲', x]), ...r.down.map(x => ['▼', x]), ...r.side.map(x => ['◆', x])];
   return `<div class="qa-main" style="--c:${r.l.c}">${lawChip(r, 'big')}<b>${esc(artLabel(r.n))}</b><span>${esc(r.t)}</span>${r.fm ? `<i class="fm">${esc(r.fm)}</i>` : ''}</div>` +
     (r.p ? `<p class="qa-p">${esc(r.p)}</p>` : '') +
     (same.length ? `<p class="qa-same">同じ見出しの条：${same.map(x => esc(x.a + ' ' + artLabel(x.n))).join('、')}</p>` : '') +
+    bun(r, true) +
     (rl.length ? `<div class="qa-rl">${rl.map(([m, x]) => `<span>${m} ${node(x.o, 'sm')}<em>${esc(x.e.k)}</em></span>`).join('')}</div>` : '');
 }
 function renderQuiz() {
@@ -1803,6 +1826,25 @@ function updateLawTitle() {
 }
 // 条号表から：本の法令集にあるその条（無ければ null）
 function jgLawToc(L, n) { const t = lawRoot && lawRoot.kids.find(x => x.title.replace(/\s*●$/, '') === L); return (t && t.kids.find(k => artKey(k.title) === n)) || null; }
+const jgLawCache = new Map();
+function jgLawHtml(L, n) { // 条号表から：本の法令集にあるその条の全文（無ければ ''）
+  const t = lawRoot && lawRoot.kids.find(x => x.title.replace(/\s*●$/, '') === L); if (!t) return '';
+  let arts = jgLawCache.get(t);
+  if (!arts) {
+    arts = new Map(); let cur = null;
+    for (const b of lawBlocks(t)) { // 条の終わりの「↩ №…」（その条を使う問いの番号）から先は、条文ではないので入れない
+      if (b.k === 'h') { cur = { body: [], done: false }; const k = artKey(b.t); if (k && !arts.has(k)) arts.set(k, cur); }
+      else if (cur) { if (b.k === 'ref') cur.done = true; else if (!cur.done && !/^(?:[\s　↩]*№\s*[0-9０-９]+)+[\s　]*$/.test(b.t)) cur.body.push(b); }
+    }
+    jgLawCache.set(t, arts);
+  }
+  const a = arts.get(n); if (!a || !a.body.length) return '';
+  return a.body.map(b => {
+    if (b.k === 't') return `<div class="jb-t">${esc(b.t)}</div>`;
+    const m = (b.k === 'p' ? /^([0-9０-９]+)[\s　]+(.*)$/ : /^([一二三四五六七八九十]+|[イロハニホヘトチリヌ])[\s　]+(.*)$/).exec(b.t);
+    return `<p class="jb-${b.k}">${m ? `<b>${esc(m[1])}</b>${esc(m[2])}` : esc(b.t)}</p>`;
+  }).join('');
+}
 function jgOpenLaw(L, n) { const t = jgLawToc(L, n); if (!t) return false; showLaw(t.p, t.y, false, { key: n }); return true; }
 function follow(pane, p, y, src) { // 本の中のリンクをたどる。法令集への参照は横に開き、問いへの参照はメイン側で開く
   if (isLawPage(p)) showLaw(p, y, false, src);
@@ -2519,7 +2561,7 @@ async function boot() {
   main = new Pane($('#mainPane'), 'main'); law = new Pane($('#lawPane'), 'law');
   main.onscroll = onMainScroll; law.onscroll = updateLawTitle;
   if (A.S.zoom !== 'fit' && +A.S.zoom) { main.fit = false; main.scale = clamp(+A.S.zoom, 0.35, 6); main.setVar(); } else { main.scale = main.fitScale(); main.setVar(); }
-  window.__jogo = window.__jogoInit ? window.__jogoInit({ $, $$, el, esc, toast, Store, hasLaw: (L, n) => !!jgLawToc(L, n), openLaw: jgOpenLaw }) : null; // 条号表（src/jogo.js）
+  window.__jogo = window.__jogoInit ? window.__jogoInit({ $, $$, el, esc, toast, Store, hasLaw: (L, n) => !!jgLawToc(L, n), openLaw: jgOpenLaw, lawHtml: jgLawHtml }) : null; // 条号表（src/jogo.js）
   if (!window.__jogo) $('#bJogo').hidden = true;
   bindUI(); applyFilter(); setTool('pen'); updUndo(); renderFind(0);
   if (docked() && Store.get('pos') == null) setDrawer(true);
