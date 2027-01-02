@@ -327,6 +327,10 @@ body.dark .lt-kw{color:#ff8f8f}
 .refForm input:focus{border-color:var(--navy)}
 .refForm .ng{color:var(--ng);min-height:1.7em}
 .dlgBtns .del{color:var(--ng);margin-right:auto}
+#bShiryo{flex:none;margin:10px;padding:11px 14px;border-radius:11px;background:var(--navy);color:#fff;text-decoration:none;line-height:1.5} body.dark #bShiryo{color:#10151b}
+#bShiryo b{display:block;font-size:15px} #bShiryo b::after{content:" ›"} #bShiryo small{font-size:12px}
+#shiryo{position:fixed;inset:0;z-index:70;background:var(--panel);padding:var(--sat) 0 var(--sab)} #shiryo.off{visibility:hidden;pointer-events:none}
+#shiryo iframe{display:block;width:100%;height:100%;border:0}
 
 /* ================= 条号表（引き出しの「条号」タブから開く） ================= */
 .tabs .jgTab{height:36px;padding:0 11px;font-size:13.5px;color:var(--navy);font-weight:700;border-bottom:2.5px solid transparent;white-space:nowrap}
@@ -581,8 +585,9 @@ body.dark #jgBack{color:#10151c}
       <div class="scroll" id="memoList"></div>
     </section>
     <section class="tab" id="tab-ref">
+      <a id="bShiryo" href="https://sshutaro219.github.io/ytv/shiryo/" target="_blank" rel="noopener"><b>一次資料ビューワを開く</b><small>答申・県の計画・通知など88資料を、目次・テーマ・検索から読む</small></a>
       <div class="scroll" id="refList"></div>
-      <div class="refFoot"><button id="bRefAdd">＋ 資料を登録</button></div>
+      <div class="refFoot"><button id="bRefAdd">＋ ほかのリンクを登録</button></div>
     </section>
     <div id="drawerGrip" title="ドラッグで幅を変える（ダブルクリックで元の幅）"><i></i></div>
   </aside>
@@ -659,6 +664,7 @@ body.dark #jgBack{color:#10151c}
 </div>
 
 <div id="dlg" hidden><div class="dlgBox"><div id="dlgBody"></div></div></div>
+<div id="shiryo" hidden></div>
 <div id="toast" hidden></div>
 
 <script id="cfg" type="application/json"></script>
@@ -2211,7 +2217,7 @@ const refs = () => Object.keys(Store.mem).filter(k => k.startsWith('ref:') && St
 function renderRef() {
   const a = refs();
   $('#refList').innerHTML = a.length ? a.map(r => { const u = refUrl(r.u), h = new URL(u).hostname; return `<div class="rr"><a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span>${esc(r.t)}</span><small>${esc(/(^|\.)google\.com$/.test(h) ? 'Google ドライブ' : h)} ↗</small></a><button data-ref="${esc(r.k)}" title="名前・URL・並びを直す">編集</button></div>`; }).join('')
-    : '<div class="empty">一次資料や詳細資料のリンクを置く所です。<br>下の<b>資料を登録</b>から、ドライブなどの共有リンクを貼ってください。1 台で登録すると、同期しているほかの端末にも出ます。</div>';
+    : '<div class="empty">ほかに開きたい資料があれば、下の<b>ほかのリンクを登録</b>から、ドライブなどの共有リンクを貼ってください。1 台で登録すると、同期しているほかの端末にも出ます。</div>';
 }
 function editRef(k) {
   const r = k ? Store.get(k) : null; if (k && !r) return;
@@ -2238,6 +2244,14 @@ function editRef(k) {
 }
 $('#refList').addEventListener('click', e => { const b = e.target.closest('[data-ref]'); if (b) editRef(b.dataset.ref); });
 $('#bRefAdd').onclick = () => editRef();
+/* 一次資料ビューワ（shiryo/）。配信版では、この画面の上に全画面の枠で開く。閉じても枠は残すので、次は続きからすぐ出る。
+   1 ファイル版（file:）では、ふつうのリンクとして配信版を別の画面で開く。 */
+$('#bShiryo').addEventListener('click', e => {
+  if (!/^http/.test(location.protocol)) return; e.preventDefault(); const box = $('#shiryo'); let f = $('iframe', box);
+  if (!f) { f = el('iframe'); f.title = '一次資料ビューワ'; f.src = 'shiryo/index.html?in=app'; box.append(f); box.hidden = false; f.onload = () => f.contentWindow.focus(); }
+  box.classList.remove('off'); f.contentWindow && f.contentWindow.focus();
+});
+addEventListener('message', e => { if (e.origin === location.origin && e.data === 'ytv-shiryo-close') { $('#shiryo').classList.add('off'); window.focus(); main.root.focus({ preventScroll: true }); } });
 
 /* ================= 画面の部品 ================= */
 const docked = () => innerWidth >= 900;
@@ -2295,7 +2309,7 @@ function help() {
   <tr><td>穴埋め</td><td>赤い太字（覚える語）だけを隠します。タップで開き、もう一度タップで隠れます。</td></tr>
   <tr><td>◎ ○ △ ×</td><td>言えた・あやしい・言えなかった、の印（タップするたびに ○→△→×→◎→なし）。◎は法規スライド道場の箱4で、道場の判定もここに入ります。目次の上で「×だけ」「出題可能性4以上」などに絞ると、← → がその問いだけを順に回ります。</td></tr>
   <tr><td>条文</td><td>青い条文名や ▶条文 をタップすると、問いを見たまま法令集が横（縦持ちでは下）に開きます。条文の ↩ № で問いへ戻れます。</td></tr>
-  <tr><td>資料</td><td>左の引き出しの「資料」に、一次資料などのリンク（ドライブの共有リンク）を登録できます。押すと別の画面で開き、本は読んでいた場所のまま残ります。開くには通信が要ります。</td></tr>
+  <tr><td>資料</td><td>左の引き出しの「資料」から一次資料ビューワ（88資料）を開けます。「要点集」を押すと、本の読んでいた場所に戻ります。一度開いた資料は通信なしでも読めます。ほかのリンクも登録できます。</td></tr>
   <tr><td>条号</td><td>左の引き出しの「条号」で条号一覧表が開きます。「一覧」は条号か内容をかくしてタップでめくる（並びを「ばらばら」にもできます）。「出題」は1問ずつ出て ○× をつけ、× だけ・レベルを変えての出し直しができます。「つながり」は上位と下位の法令、一般と特例の関係を見られます。</td></tr>
   <tr><td>検索</td><td>ことば・№・「学教法 37条」。ページの文字をなぞって選ぶと、そのまま検索できます。</td></tr>
   <tr><td>ペン</td><td>ペンで書き始めると自動でペンモードになります（指はスクロール、2本指で拡大）。線の終わりでペンを止めて少し待つと直線になり、離すまで終点を動かせます（蛍光ペンも同じ）。T の道具や下のメモボタンでキーボード入力。問いの下の点線に沿って入ります。</td></tr>
