@@ -313,6 +313,21 @@ body.dark .lt-kw{color:#ff8f8f}
 #lawText.par-fold p>.lt-par:not(.open)::before{content:"（…）";font-size:calc(var(--lf,12px) * .82);color:var(--navy);background:var(--soft);border-radius:6px;padding:.05em .1em;font-family:-apple-system,"Segoe UI",sans-serif}
 #lawText.par-fold p>.lt-par.open{background:var(--soft);border-radius:4px}
 
+/* ---------- 資料（外のファイルへのリンク） ---------- */
+.rr{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
+.rr a{flex:1;min-width:0;min-height:52px;padding:9px 4px 9px 12px;display:flex;flex-direction:column;justify-content:center;color:var(--navy);font-size:14px;font-weight:700;line-height:1.45;text-decoration:none;overflow-wrap:anywhere}
+.rr a small{color:var(--sub);font-weight:400;font-size:11.5px}
+.rr a:hover{background:var(--soft)}
+.rr button{flex:none;width:52px;font-size:12.5px;color:var(--sub)}
+.rr button:hover{background:var(--soft)}
+.refFoot{flex:none;padding:8px 10px calc(8px + var(--sab));border-top:1px solid var(--line)}
+.refFoot button{width:100%;height:42px;border-radius:10px;background:var(--soft);color:var(--navy);font-weight:700;font-size:14px}
+.refForm label{display:block;min-height:0;margin:12px 0 4px;font-size:13px;color:var(--sub)}
+.refForm input{width:100%;height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--panel);outline:none}
+.refForm input:focus{border-color:var(--navy)}
+.refForm .ng{color:var(--ng);min-height:1.7em}
+.dlgBtns .del{color:var(--ng);margin-right:auto}
+
 /* ================= 条号表（引き出しの「条号」タブから開く） ================= */
 .tabs .jgTab{height:36px;padding:0 11px;font-size:13.5px;color:var(--navy);font-weight:700;border-bottom:2.5px solid transparent;white-space:nowrap}
 .tabs .jgTab::after{content:"↗";font-size:10px;margin-left:2px;opacity:.7}
@@ -487,7 +502,7 @@ body.dark #jgBack{color:#10151c}
 <body class="mode-all h-s h-a h-j h-k h-c">
 
 <header id="top">
-  <button class="ib" id="bDrawer" title="目次・検索・メモ"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <button class="ib" id="bDrawer" title="目次・検索・メモ・資料・条号"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   <button class="ib" id="bBack" title="前の場所に戻る (Alt+←)" disabled><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button class="ib" id="bFwd" title="進む (Alt+→)" disabled><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
   <div id="crumb"><span id="crumbText">読み込み中…</span></div>
@@ -534,6 +549,7 @@ body.dark #jgBack{color:#10151c}
       <button data-tab="toc" class="on">目次</button>
       <button data-tab="find">検索</button>
       <button data-tab="memo">メモ</button>
+      <button data-tab="ref" title="一次資料・詳細資料へのリンク">資料</button>
       <button class="jgTab" id="bJogo" title="条号一覧表（一覧・出題・つながり）">条号</button>
       <button class="ib x" id="bDrawerClose" title="閉じる"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
@@ -563,6 +579,10 @@ body.dark #jgBack{color:#10151c}
     </section>
     <section class="tab" id="tab-memo">
       <div class="scroll" id="memoList"></div>
+    </section>
+    <section class="tab" id="tab-ref">
+      <div class="scroll" id="refList"></div>
+      <div class="refFoot"><button id="bRefAdd">＋ 資料を登録</button></div>
     </section>
     <div id="drawerGrip" title="ドラッグで幅を変える（ダブルクリックで元の幅）"><i></i></div>
   </aside>
@@ -1074,12 +1094,14 @@ addEventListener('pagehide', () => Store.flush());
 /* 本の版。手書きはページの上の位置で持つので、本を組み直したら置き場所（INKP）を分ける。
    前の版の手書き（ink:ページ）は消さずに残し、この版の同じ行へ写す（下の「前の版の手書きを移す」）。 */
 const BOOK = '1226', INKP = 'ink:b' + BOOK + ':', MIGK = 'inkmig:' + BOOK;
-const SYNCABLE = k => /^(mark:|note:|ink:|jg:)/.test(k) || k === 'settings' || k === 'pos' || k === MIGK;
+const SYNCABLE = k => /^(mark:|note:|ink:|jg:|ref:)/.test(k) || k === 'settings' || k === 'pos' || k === MIGK;
 const Sync = {
   url: (CFG.sync && CFG.sync.url) || '', token: (CFG.sync && CFG.sync.token) || '',
   meta: { ts: {}, dirty: [], cursor: 0, epoch: '' }, dirtySet: new Set(), busy: false, again: false, timer: 0, due: 0, state: 'off', first: true, lastOk: 0, dev: '',
   init() {
     const m = Store.get('__sync'); if (m) this.meta = Object.assign(this.meta, m);
+    if (m && (this.meta.rev || 0) < 2) this.meta.cursor = 0; // 資料（ref:）を知らない前の版が読み飛ばした分を、1 回だけ受け取り直す
+    this.meta.rev = 2;
     this.dirtySet = new Set(this.meta.dirty || []);
     this.dev = Store.get('__dev'); if (!this.dev) { this.dev = Math.random().toString(36).slice(2, 10); Store.set('__dev', this.dev); }
     for (const k in Store.mem) if (SYNCABLE(k) && !this.meta.ts[k]) { this.meta.ts[k] = 1; this.dirtySet.add(k); } // 同期を入れる前からあった記録
@@ -1534,7 +1556,7 @@ class Pane {
         k.c = hl ? A.S.hlC : A.S.penC; k.w = hl ? (A.S.thick ? 14 : 9) : (A.S.thick ? 1.9 : 1.0);
         k.path = svgEl('path', { stroke: k.c, 'stroke-width': k.w }); if (hl) k.path.setAttribute('stroke-opacity', '.45');
         (hl ? st.hl : st.inkSvg).append(k.path); k.ds = '';
-        this.addPt(k, e);
+        this.addPt(k, e); this.holdAt(k, e);
       }
     });
     root.addEventListener('pointermove', e => {
@@ -1544,22 +1566,41 @@ class Pane {
         let evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null; if (!evs || !evs.length) evs = [e];
         if (Math.abs(e.clientX - k.x0) + Math.abs(e.clientY - k.y0) > 4) k.moved = true;
         if (k.tool === 'eraser') for (const ev of evs) this.eraseAt(k, ev);
-        else { for (const ev of evs) this.addPt(k, ev); k.path.setAttribute('d', k.ds); }
+        else if (k.line) this.lineTo(k, e);
+        else { for (const ev of evs) this.addPt(k, ev); k.path.setAttribute('d', k.ds); this.holdAt(k, e); }
       }
     });
     const up = e => {
       const k = this.stroke; if (!k || e.pointerId !== k.id) return;
-      this.stroke = null;
+      this.stroke = null; clearTimeout(k.holdT);
       try { k.pe.releasePointerCapture(e.pointerId); } catch (_) {}
       const autoOn = () => { if (!A.ink) { setInk(true); toast('ペンモードにしました（ペンで書く・指でスクロール）'); } };
       if (k.tool === 'eraser') { if (k.erased) { this.noClick = performance.now() + 350; autoOn(); } return; }
       k.path.remove();
       if (!k.moved && k.d.length <= 8) return; // ただのタップ → クリックとして通す
-      if (e.type === 'pointercancel' && k.d.length < 12) { autoOn(); return; } // ブラウザに横取りされた書き出しは捨てる
+      if (e.type === 'pointercancel' && k.d.length < 12 && !k.line) { autoOn(); return; } // ブラウザに横取りされた書き出しは捨てる
       this.noClick = performance.now() + 350; autoOn();
       addStroke(k.p, { k: k.tool === 'hl' ? 'h' : 'p', c: k.c, w: k.w, d: k.d });
     };
     root.addEventListener('pointerup', up); root.addEventListener('pointercancel', up);
+  }
+  /* 書き終わりでペンを止めて待つと直線にする（GoodNotes と同じ要領）。そのまま動かすと、離すまで終点を動かせる。 */
+  holdAt(k, e) {
+    if (k.hx != null && Math.hypot(e.clientX - k.hx, e.clientY - k.hy) < 4) return; // 手のふるえは「止まっている」とみなす
+    k.hx = e.clientX; k.hy = e.clientY; clearTimeout(k.holdT);
+    k.holdT = setTimeout(() => {
+      if (this.stroke !== k || k.line) return;
+      const d = k.d, n = d.length, hl = k.tool === 'hl', w = Math.hypot(d[n - 2] - d[0], d[n - 1] - d[1]); let len = 0;
+      for (let i = 2; i < n; i += 2) len += Math.hypot(d[i] - d[i - 2], d[i + 1] - d[i - 1]);
+      if (w / 10 * k.s < (hl ? 20 : 40) || len > w * (hl ? 1.6 : 1.25)) return; // 短い画・丸や曲がった線（文字など）はそのまま
+      k.line = true; this.lineTo(k, e);
+    }, 500);
+  }
+  lineTo(k, e) {
+    const x0 = k.d[0], y0 = k.d[1]; let x = Math.round(clamp((e.clientX - k.r.left) / k.s, 0, PW) * 10), y = Math.round(clamp((e.clientY - k.r.top) / k.s, 0, PH) * 10);
+    const ax = Math.abs(x - x0), ay = Math.abs(y - y0); if (ay < ax * 0.07) y = y0; else if (ax < ay * 0.07) x = x0; // 約 4 度までの傾きは水平・垂直にそろえる
+    const n = Math.max(1, Math.ceil(Math.hypot(x - x0, y - y0) / 40)); k.d = []; for (let i = 0; i <= n; i++) k.d.push(Math.round(x0 + (x - x0) * i / n), Math.round(y0 + (y - y0) * i / n)); // 途中の点は消しゴムの当たりに使う
+    k.ds = pathD(k.d); k.path.setAttribute('d', k.ds);
   }
   addPt(k, ev) {
     const x = Math.round((ev.clientX - k.r.left) / k.s * 10), y = Math.round((ev.clientY - k.r.top) / k.s * 10), n = k.d.length;
@@ -2162,6 +2203,42 @@ function renderMemo() {
 }
 $('#memoList').addEventListener('click', e => { const r = e.target.closest('.mr'); if (r) go(+r.dataset.p, Math.max(0, +r.dataset.y - 40)); });
 
+/* ================= 資料（外のファイルへのリンク） =================
+   ref:<id> ＝ {t:名前, u:URL, o:並び順}。同期に乗る。
+   URL は配信版のコードに書かない（コードは誰でも読める形で置いてあるため）。画面から登録する。 */
+const refUrl = s => { const m = /https?:\/\/[^\s<>"'「」（）]+/i.exec(s || ''); if (!m) return ''; try { return new URL(m[0]).href; } catch (_) { return ''; } };
+const refs = () => Object.keys(Store.mem).filter(k => k.startsWith('ref:') && Store.mem[k] && refUrl(Store.mem[k].u)).map(k => Object.assign({ k }, Store.mem[k])).sort((a, b) => (a.o || 0) - (b.o || 0) || (a.k < b.k ? -1 : 1));
+function renderRef() {
+  const a = refs();
+  $('#refList').innerHTML = a.length ? a.map(r => { const u = refUrl(r.u), h = new URL(u).hostname; return `<div class="rr"><a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span>${esc(r.t)}</span><small>${esc(/(^|\.)google\.com$/.test(h) ? 'Google ドライブ' : h)} ↗</small></a><button data-ref="${esc(r.k)}" title="名前・URL・並びを直す">編集</button></div>`; }).join('')
+    : '<div class="empty">一次資料や詳細資料のリンクを置く所です。<br>下の<b>資料を登録</b>から、ドライブなどの共有リンクを貼ってください。1 台で登録すると、同期しているほかの端末にも出ます。</div>';
+}
+function editRef(k) {
+  const r = k ? Store.get(k) : null; if (k && !r) return;
+  const box = dialog(`<h2>${k ? '資料を直す' : '資料を登録'}</h2><form class="refForm" id="refForm" autocomplete="off"><label for="refU">リンク（URL）</label><input id="refU" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://drive.google.com/…"><label for="refT">名前</label><input id="refT" placeholder="例：一次資料ダイジェスト集"><p class="ng" id="refMsg"></p>
+  <div class="dlgBtns">${k ? '<button type="button" class="del" id="refDel">削除</button><button type="button" id="refUp">上へ</button><button type="button" id="refDown">下へ</button>' : ''}<button type="button" id="refNo">閉じる</button><button class="pri" id="refOk">${k ? '保存' : '登録'}</button></div></form>`);
+  const U = $('#refU', box), T = $('#refT', box); if (r) { U.value = r.u; T.value = r.t; } U.focus();
+  $('#refForm').onsubmit = e => {
+    e.preventDefault(); const u = refUrl(U.value), t = T.value.trim();
+    if (!u) { $('#refMsg').textContent = 'https:// で始まるリンクを貼ってください'; return U.focus(); }
+    if (!t) { $('#refMsg').textContent = '名前を入れてください'; return T.focus(); }
+    const a = refs(), cur = k && Store.get(k);
+    Store.set(k || 'ref:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), { t, u, o: cur ? cur.o : a.length ? a[a.length - 1].o + 1 : 1 });
+    closeDialog(); renderRef(); toast(k ? '直しました' : '登録しました');
+  };
+  $('#refNo').onclick = closeDialog;
+  if (!k) return;
+  const move = d => {
+    const a = refs(), i = a.findIndex(x => x.k === k), j = i + d; if (i < 0 || j < 0 || j >= a.length) return toast(d < 0 ? 'いちばん上です' : 'いちばん下です');
+    a.splice(j, 0, a.splice(i, 1)[0]); a.forEach((x, n) => { if (x.o !== n + 1) Store.set(x.k, { t: x.t, u: x.u, o: n + 1 }); }); renderRef(); toast(`${j + 1} 番目に動かしました`);
+  };
+  $('#refUp').onclick = () => move(-1); $('#refDown').onclick = () => move(1);
+  let sure = false;
+  $('#refDel').onclick = e => { if (!sure) { sure = true; e.target.textContent = '本当に削除'; $('#refMsg').textContent = 'リンクだけを消します。元のファイルは消えません。'; return; } Store.set(k, undefined); closeDialog(); renderRef(); toast('リンクを削除しました'); };
+}
+$('#refList').addEventListener('click', e => { const b = e.target.closest('[data-ref]'); if (b) editRef(b.dataset.ref); });
+$('#bRefAdd').onclick = () => editRef();
+
 /* ================= 画面の部品 ================= */
 const docked = () => innerWidth >= 900;
 // 左メニューの幅：右端をつまんで変える（端末ごとに覚える）
@@ -2180,7 +2257,7 @@ function setDrawer(on) {
 }
 function setTab(t) {
   A.S.tab = t; $$('.tabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); $$('.tab').forEach(s => s.classList.toggle('on', s.id === 'tab-' + t));
-  if (t === 'memo') { memoDirty = true; renderMemo(); } if (t === 'toc') markCurrentRow(null, true);
+  if (t === 'memo') { memoDirty = true; renderMemo(); } if (t === 'ref') renderRef(); if (t === 'toc') markCurrentRow(null, true);
 }
 function updateStudy() {
   const q = A.curQ; document.body.classList.toggle('noq', !q);
@@ -2218,9 +2295,10 @@ function help() {
   <tr><td>穴埋め</td><td>赤い太字（覚える語）だけを隠します。タップで開き、もう一度タップで隠れます。</td></tr>
   <tr><td>◎ ○ △ ×</td><td>言えた・あやしい・言えなかった、の印（タップするたびに ○→△→×→◎→なし）。◎は法規スライド道場の箱4で、道場の判定もここに入ります。目次の上で「×だけ」「出題可能性4以上」などに絞ると、← → がその問いだけを順に回ります。</td></tr>
   <tr><td>条文</td><td>青い条文名や ▶条文 をタップすると、問いを見たまま法令集が横（縦持ちでは下）に開きます。条文の ↩ № で問いへ戻れます。</td></tr>
+  <tr><td>資料</td><td>左の引き出しの「資料」に、一次資料などのリンク（ドライブの共有リンク）を登録できます。押すと別の画面で開き、本は読んでいた場所のまま残ります。開くには通信が要ります。</td></tr>
   <tr><td>条号</td><td>左の引き出しの「条号」で条号一覧表が開きます。「一覧」は条号か内容をかくしてタップでめくる（並びを「ばらばら」にもできます）。「出題」は1問ずつ出て ○× をつけ、× だけ・レベルを変えての出し直しができます。「つながり」は上位と下位の法令、一般と特例の関係を見られます。</td></tr>
   <tr><td>検索</td><td>ことば・№・「学教法 37条」。ページの文字をなぞって選ぶと、そのまま検索できます。</td></tr>
-  <tr><td>ペン</td><td>ペンで書き始めると自動でペンモードになります（指はスクロール、2本指で拡大）。T の道具や下のメモボタンでキーボード入力。問いの下の点線に沿って入ります。</td></tr>
+  <tr><td>ペン</td><td>ペンで書き始めると自動でペンモードになります（指はスクロール、2本指で拡大）。線の終わりでペンを止めて少し待つと直線になり、離すまで終点を動かせます（蛍光ペンも同じ）。T の道具や下のメモボタンでキーボード入力。問いの下の点線に沿って入ります。</td></tr>
   <tr><td>GoodNotes</td><td>メニューの「GoodNotes 用 PDF を書き出す」で、書き込み入り・答えを隠した版の PDF を作れます。</td></tr>
   <tr><td>キー</td><td>← → 問い移動／Space 答え／1 2 3 印／N メモ／P ペン／M モード切替／Ctrl+F 検索／Alt+← 戻る／+ − 拡大</td></tr>
   </table>
@@ -2317,8 +2395,9 @@ function restore(file) {
     $('#rNo').onclick = closeDialog;
     $('#rYes').onclick = () => {
       const re = Object.keys(kv).some(k => k.startsWith('jg:')) ? /^(mark:|note:|ink:|inkmig:|jg:)/ : /^(mark:|note:|ink:|inkmig:)/; // 条号表の記録は、ファイルに入っているときだけ置き換える
-      for (const k of Object.keys(Store.mem)) if (re.test(k) && !(k in kv)) Store.set(k, undefined);
-      for (const k in kv) if (re.test(k)) Store.set(k, kv[k]);
+      const hasRef = Object.keys(kv).some(k => k.startsWith('ref:')), inRe = k => re.test(k) || (hasRef && k.startsWith('ref:')); // 資料も同じ
+      for (const k of Object.keys(Store.mem)) if (inRe(k) && !(k in kv)) Store.set(k, undefined);
+      for (const k in kv) if (inRe(k)) Store.set(k, kv[k]);
       Store.flush(); closeDialog(); toast('戻しました。読み込み直します…');
       const fin = () => setTimeout(() => location.reload(), 400);
       if (Sync.url) Sync.run().then(fin, fin); else fin();
@@ -2342,7 +2421,7 @@ function showPosChip(rp) {
   clearTimeout(showPosChip.t); showPosChip.t = setTimeout(() => posChip.hidden = true, 12000);
 }
 Sync.onRemote = (keys, first) => {
-  const inkPages = new Set(), notePages = new Set(); let marks = false, settings = false, pos = false, oldInk = false, jg = false;
+  const inkPages = new Set(), notePages = new Set(); let marks = false, settings = false, pos = false, oldInk = false, jg = false, ref = false;
   for (const k of keys) {
     if (k.startsWith('mark:')) { const n = +k.slice(5), v = Store.get(k); if (v) A.marks[n] = v; else delete A.marks[n]; marks = true; }
     else if (k.startsWith('note:')) {
@@ -2355,8 +2434,10 @@ Sync.onRemote = (keys, first) => {
     else if (k.startsWith('ink:') || k === MIGK) oldInk = true;
     else if (k === 'settings') settings = true; else if (k === 'pos') pos = true;
     else if (k.startsWith('jg:')) jg = true;
+    else if (k.startsWith('ref:')) ref = true;
   }
   if (jg && window.__jogo) window.__jogo.remote();
+  if (ref) renderRef();
   if (marks) {
     for (const pn of panes()) pn.syncMarks(); syncLawMarks();
     for (const q of Q) { const row = q.toc && q.toc.row; if (!row) continue; const m = A.marks[q.n], mm = $('.mm', row); const cls = 'mm' + (m ? ' m' + m : ''); if (mm.className !== cls) { mm.className = cls; mm.textContent = m ? MARK_CH[m] : ''; } }
